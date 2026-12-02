@@ -3,1175 +3,425 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bhanuchandu Bochu — Data Scientist & Engineer</title>
+<meta name="description" content="Bhanuchandu Bochu — Data Engineer in Melbourne. ETL pipelines with dbt and Airflow, PostgreSQL data modelling, AWS and Azure certified.">
+<meta property="og:title" content="Bhanuchandu Bochu — Data Engineer">
+<meta property="og:description" content="ETL pipelines, data modelling and cloud analytics projects. Melbourne, Australia.">
+<meta property="og:type" content="website">
+<title>Bhanuchandu Bochu — Data Engineer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #080808;
-  --surface: #0f0f0f;
-  --surface2: #161616;
-  --border: rgba(255,255,255,0.08);
-  --text: #f0ede8;
-  --muted: #6b6b6b;
-  --accent: #e8d5b0;
-  --accent2: #c4a882;
-  --white: #ffffff;
-  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+:root{
+  --bg:#FFF8EE; --ink:#14110F; --ink2:#5b554d; --line:#14110F;
+  --violet:#6C47FF; --coral:#FF5A4E; --lime:#C6F432; --sky:#38BDF8; --pink:#FF8FD8; --amber:#FFB020;
+  --head:'Bricolage Grotesque',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+  --r:22px;
 }
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Syne', sans-serif;
-  overflow-x: hidden;
-  cursor: none;
-}
-
-/* Custom cursor */
-.cursor {
-  position: fixed;
-  width: 10px; height: 10px;
-  background: var(--accent);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9999;
-  transition: transform 0.1s ease;
-  mix-blend-mode: difference;
-}
-.cursor-ring {
-  position: fixed;
-  width: 36px; height: 36px;
-  border: 1px solid rgba(232,213,176,0.4);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9998;
-  transition: all 0.15s ease;
-}
-.cursor-ring.hover {
-  width: 60px; height: 60px;
-  background: rgba(232,213,176,0.05);
-  border-color: var(--accent);
-}
-
-/* Noise overlay */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: var(--grain);
-  opacity: 0.35;
-  pointer-events: none;
-  z-index: 1000;
-}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--head);font-size:16px;line-height:1.55;overflow-x:hidden}
+a{color:inherit}
+::selection{background:var(--lime)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
 
 /* NAV */
-nav {
-  position: fixed; top: 0; left: 0; right: 0;
-  z-index: 100;
-  padding: 24px 60px;
-  display: flex; align-items: center; justify-content: space-between;
-  mix-blend-mode: normal;
-}
-nav::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, transparent 100%);
-  pointer-events: none;
-}
-.nav-logo {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-  color: var(--accent);
-  text-decoration: none;
-  letter-spacing: 0.1em;
-  position: relative;
-}
-.nav-links {
-  display: flex; gap: 40px; list-style: none;
-  position: relative;
-}
-.nav-links a {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-  text-decoration: none;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  transition: color 0.3s;
-  position: relative;
-}
-.nav-links a::after {
-  content: '';
-  position: absolute; bottom: -2px; left: 0; right: 0;
-  height: 1px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s ease;
-}
-.nav-links a:hover { color: var(--accent); }
-.nav-links a:hover::after { transform: scaleX(1); }
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:4px 4px 0 var(--line)}
+.logo{font-weight:800;margin-right:10px;text-decoration:none}
+.logo b{color:var(--violet)}
+nav a.l{font-size:14px;font-weight:600;text-decoration:none;padding:8px 14px;border-radius:999px;transition:background .2s}
+nav a.l:hover{background:var(--lime)}
+nav a.cta{background:var(--ink);color:#fff;font-size:14px;font-weight:600;text-decoration:none;padding:9px 18px;border-radius:999px;transition:background .2s}
+nav a.cta:hover{background:var(--violet)}
 
 /* HERO */
-.hero {
-  min-height: 100vh;
-  display: flex; flex-direction: column; justify-content: flex-end;
-  padding: 0 60px 80px;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-bg {
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(196,168,130,0.06) 0%, transparent 70%),
-              radial-gradient(ellipse 50% 50% at 20% 80%, rgba(232,213,176,0.04) 0%, transparent 60%);
-}
-
-.hero-grid {
-  position: absolute; inset: 0;
-  background-image: 
-    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-  background-size: 80px 80px;
-  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%);
-}
-
-.hero-eyebrow {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--accent);
-  text-transform: uppercase;
-  margin-bottom: 32px;
-  opacity: 0;
-  transform: translateY(20px);
-  animation: fadeUp 0.8s ease 0.3s forwards;
-  display: flex; align-items: center; gap: 16px;
-}
-.hero-eyebrow::before {
-  content: '';
-  width: 40px; height: 1px;
-  background: var(--accent);
-}
-
-.hero-name {
-  font-family: 'Instrument Serif', serif;
-  font-size: clamp(64px, 10vw, 140px);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  margin-bottom: 40px;
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeUp 1s ease 0.5s forwards;
-}
-.hero-name em {
-  font-style: italic;
-  color: var(--accent);
-}
-
-.hero-bottom {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  opacity: 0;
-  transform: translateY(20px);
-  animation: fadeUp 0.8s ease 0.8s forwards;
-}
-
-.hero-desc {
-  max-width: 420px;
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--muted);
-  font-weight: 400;
-}
-.hero-desc strong { color: var(--text); font-weight: 500; }
-
-.hero-stats {
-  display: flex; gap: 48px;
-}
-.stat {
-  text-align: right;
-}
-.stat-num {
-  font-family: 'Instrument Serif', serif;
-  font-size: 42px;
-  color: var(--accent);
-  line-height: 1;
-  display: block;
-}
-.stat-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-top: 4px;
-  display: block;
-}
-
-.visa-strip {
-  position: absolute; top: 50%; right: 0;
-  transform: translateY(-50%) rotate(90deg) translateX(50%);
-  transform-origin: right center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  color: var(--accent);
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0.6;
-}
-
-.scroll-hint {
-  position: absolute; bottom: 40px; right: 60px;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  opacity: 0;
-  animation: fadeUp 0.8s ease 1.2s forwards;
-}
-.scroll-line {
-  width: 1px; height: 60px;
-  background: linear-gradient(to bottom, var(--accent), transparent);
-  animation: scrollPulse 2s ease-in-out infinite;
-}
-.scroll-text {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.2em;
-  color: var(--muted);
-  text-transform: uppercase;
-  writing-mode: vertical-rl;
-}
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;padding:130px 0 70px;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);z-index:0;transition:transform .2s ease-out}
+.b1{width:360px;height:360px;background:var(--pink);right:-90px;top:90px}
+.b2{width:220px;height:220px;background:var(--lime);right:22%;bottom:40px}
+.b3{width:140px;height:140px;background:var(--sky);left:-40px;bottom:120px}
+.hero .wrap{position:relative;z-index:1}
+.wave{display:inline-block;animation:wave 2.4s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+.kicker{font-family:var(--mono);font-size:13px;display:inline-block;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px;margin-bottom:26px}
+.kicker i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral);margin-right:8px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1{font-size:clamp(46px,8.2vw,112px);line-height:.95;letter-spacing:-.035em;font-weight:800;max-width:11ch}
+h1 .hl{background:var(--violet);color:#fff;padding:0 .12em;border-radius:.14em;display:inline-block;transform:rotate(-2deg)}
+h1 .hl2{background:var(--lime);padding:0 .12em;border-radius:.14em;display:inline-block;transform:rotate(1.5deg)}
+.lead{max-width:540px;font-size:19px;color:var(--ink2);margin:28px 0 30px}
+.lead strong{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:38px}
+.chip{font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:#fff;transition:transform .2s}
+.chip:hover{transform:translateY(-3px) rotate(-2deg)}
+.chip:nth-child(1){background:var(--lime)}.chip:nth-child(2){background:var(--pink)}.chip:nth-child(3){background:var(--sky)}.chip:nth-child(4){background:var(--amber)}.chip:nth-child(5){background:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:14px}
+.stat{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 20px;box-shadow:4px 4px 0 var(--line)}
+.stat b{display:block;font-size:34px;line-height:1;letter-spacing:-.02em}
+.stat span{font-family:var(--mono);font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
 
 /* SECTIONS */
-section {
-  padding: 120px 60px;
-  position: relative;
-}
-
-.section-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: var(--accent);
-  text-transform: uppercase;
-  display: flex; align-items: center; gap: 16px;
-  margin-bottom: 64px;
-}
-.section-label::before {
-  content: '';
-  width: 32px; height: 1px;
-  background: var(--accent);
-}
-
-.section-title {
-  font-family: 'Instrument Serif', serif;
-  font-size: clamp(36px, 5vw, 72px);
-  line-height: 1.05;
-  color: var(--text);
-  margin-bottom: 80px;
-}
-.section-title em { font-style: italic; color: var(--accent); }
+section{padding:100px 0;position:relative}
+.eyebrow{font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--violet);margin-bottom:12px}
+h2{font-size:clamp(36px,5.5vw,68px);line-height:1;letter-spacing:-.03em;font-weight:800;margin-bottom:14px}
+.sub{color:var(--ink2);max-width:560px;font-size:18px;margin-bottom:46px}
 
 /* PROJECTS */
-#projects { background: var(--surface); }
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}
+.card{grid-column:span 2;background:#fff;border:2px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;box-shadow:6px 6px 0 var(--line);transition:transform .25s,box-shadow .25s;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;padding:0}
+.card:hover{transform:translate(-3px,-3px) rotate(-.4deg);box-shadow:10px 10px 0 var(--line)}
+.card:focus-visible{outline:4px solid var(--violet);outline-offset:3px}
+.card.big{grid-column:span 4}
+.thumb{height:210px;position:relative;overflow:hidden;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.card.big .thumb{height:290px}
+.body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tag{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.card h3{font-size:24px;line-height:1.1;letter-spacing:-.02em}
+.card.big h3{font-size:32px}
+.card p{color:var(--ink2);font-size:15px}
+.more{margin-top:auto;padding-top:8px;font-weight:700;font-size:14px}
+.more::after{content:' →';transition:margin .2s}
+.card:hover .more::after{margin-left:6px}
 
-.projects-list { display: flex; flex-direction: column; }
+/* thumbs art */
+.t-voice{background:var(--violet)}
+.bars{display:flex;align-items:center;gap:6px;height:60%}
+.bars i{display:block;width:10px;background:#fff;border-radius:6px;animation:eq 1.2s ease-in-out infinite}
+@keyframes eq{0%,100%{height:18%}50%{height:100%}}
+.t-aws{background:var(--coral);flex-direction:column;gap:10px}
+.blk{background:#fff;border:2px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:13px;font-weight:500;padding:8px 22px;width:170px;text-align:center;transition:transform .3s}
+.card:hover .blk:nth-child(1){transform:translateX(-14px)}.card:hover .blk:nth-child(3){transform:translateX(14px)}
+.blk.win{background:var(--lime)}
+.t-scam{background:var(--amber);align-items:flex-end;gap:12px;padding:0 34px}
+.t-scam i{display:block;flex:1;background:var(--ink);border-radius:10px 10px 0 0;transform-origin:bottom;animation:grow 1.4s ease-out both}
+@keyframes grow{from{transform:scaleY(.1)}}
+.t-gold{background:var(--sky)}
+.t-gold svg{width:86%}
+.t-gold path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 2.6s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.t-mine{background:var(--lime)}
+.t-mine svg{width:70%}
+.t-mine circle{transition:transform .4s}
+.card:hover .t-mine .c1{transform:translate(-8px,-6px)}.card:hover .t-mine .c2{transform:translate(8px,-4px)}.card:hover .t-mine .c3{transform:translate(0,8px)}
 
-.project-item {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 80px;
-  padding: 60px 0;
-  border-top: 1px solid var(--border);
-  position: relative;
-  overflow: hidden;
-  transition: background 0.4s ease;
-}
-.project-item:last-child { border-bottom: 1px solid var(--border); }
-.project-item::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: linear-gradient(135deg, rgba(232,213,176,0.03) 0%, transparent 60%);
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.project-item:hover::before { opacity: 1; }
+.card.half{grid-column:span 3}
+.t-etl{background:var(--pink)}
+.flow{display:flex;align-items:center}
+.zn{background:#fff;border:2px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:13px;font-weight:500;padding:14px 20px}
+.zn.win{background:var(--lime)}
+.ar{width:46px;height:4px;background:var(--line);position:relative;overflow:hidden}
+.ar::after{content:'';position:absolute;top:0;left:-14px;width:14px;height:4px;background:var(--violet);animation:flow 1.4s linear infinite}
+@keyframes flow{to{left:46px}}
+.certs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:18px}
+.cert{border:2px solid var(--line);border-radius:var(--r);padding:22px;background:#fff;box-shadow:4px 4px 0 var(--line)}
+.cert small{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.cert h3{font-size:20px;line-height:1.15;margin-top:6px;letter-spacing:-.01em}
+.cert.prog{background:var(--lime)}
+/* PROCESS */
+#process{background:var(--ink);color:#fff;border-radius:44px;margin:0 14px}
+#process .eyebrow{color:var(--lime)}
+#process .sub{color:#c9c3b8}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.step{font:inherit;font-weight:700;font-size:15px;color:#fff;background:transparent;border:2px solid #fff;border-radius:999px;padding:10px 20px;cursor:pointer;transition:all .2s}
+.step:hover{background:#ffffff22}
+.step.on{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.stage{background:#1f1b18;border:2px solid #3a342e;border-radius:var(--r);padding:34px;display:grid;grid-template-columns:1.2fr 1fr;gap:34px;min-height:230px}
+.stage h3{font-size:30px;letter-spacing:-.02em;margin-bottom:10px}
+.stage p{color:#d6d0c5;font-size:17px}
+.stage .ev{font-family:var(--mono);font-size:13px;color:var(--lime);align-self:center;border-left:3px solid var(--lime);padding-left:18px;line-height:1.8}
 
-.project-left { padding-top: 8px; }
-
-.project-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-  margin-bottom: 20px;
-}
-
-.project-badge {
-  display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  margin-bottom: 24px;
-  transition: all 0.3s;
-}
-.project-item:hover .project-badge {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.project-badge.featured {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
-  font-weight: 600;
-}
-
-.project-date {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.06em;
-}
-
-.project-right { }
-
-.project-title {
-  font-family: 'Instrument Serif', serif;
-  font-size: clamp(22px, 2.5vw, 32px);
-  color: var(--text);
-  line-height: 1.2;
-  margin-bottom: 12px;
-  transition: color 0.3s;
-}
-.project-item:hover .project-title { color: var(--accent); }
-
-.project-client {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--accent2);
-  letter-spacing: 0.06em;
-  margin-bottom: 20px;
-}
-
-.project-desc {
-  font-size: 14px;
-  line-height: 1.9;
-  color: var(--muted);
-  margin-bottom: 28px;
-  max-width: 580px;
-}
-
-.project-stats-row {
-  display: flex; flex-wrap: wrap; gap: 8px;
-  margin-bottom: 24px;
-}
-.project-stat-pill {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--accent);
-  background: rgba(232,213,176,0.06);
-  border: 1px solid rgba(232,213,176,0.15);
-  padding: 5px 12px;
-  letter-spacing: 0.05em;
-}
-
-.project-tech-row {
-  display: flex; flex-wrap: wrap; gap: 6px;
-}
-.project-tech {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  padding: 4px 10px;
-  letter-spacing: 0.05em;
-  transition: all 0.3s;
-}
-.project-item:hover .project-tech {
-  border-color: rgba(232,213,176,0.2);
-  color: rgba(232,213,176,0.6);
-}
+/* PLAY */
+.play{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tile{display:flex;flex-direction:column;gap:10px;text-decoration:none;border:2px solid var(--line);border-radius:var(--r);padding:26px;min-height:240px;box-shadow:6px 6px 0 var(--line);transition:transform .25s,box-shadow .25s}
+.tile:hover{transform:translate(-3px,-3px) rotate(.6deg);box-shadow:10px 10px 0 var(--line)}
+.tile:nth-child(1){background:var(--pink)}.tile:nth-child(2){background:var(--amber)}.tile:nth-child(3){background:var(--sky)}
+.tile .emoji{font-size:38px}
+.tile h3{font-size:24px;line-height:1.1;letter-spacing:-.02em}
+.tile p{font-size:15px;flex:1}
+.tile span{font-family:var(--mono);font-size:12px;font-weight:500}
 
 /* SKILLS */
-#skills { background: var(--bg); }
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.sk{background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:24px}
+.sk h4{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.sk ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.sk li{font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:999px;padding:4px 12px;transition:background .2s,transform .2s}
+.sk li:hover{background:var(--lime);transform:translateY(-2px)}
 
-.skills-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: var(--border);
-  border: 1px solid var(--border);
-}
-.skill-group {
-  background: var(--bg);
-  padding: 40px 36px;
-  position: relative;
-  overflow: hidden;
-  transition: background 0.3s;
-}
-.skill-group::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--accent), transparent);
-  transform: scaleX(0);
-  transition: transform 0.4s ease;
-}
-.skill-group:hover { background: var(--surface); }
-.skill-group:hover::before { transform: scaleX(1); }
-
-.skill-group-title {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--accent);
-  text-transform: uppercase;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-}
-.skill-list {
-  list-style: none;
-  display: flex; flex-direction: column; gap: 10px;
-}
-.skill-list li {
-  font-size: 13px;
-  color: var(--muted);
-  display: flex; align-items: center; gap: 12px;
-  transition: color 0.3s;
-}
-.skill-group:hover .skill-list li { color: rgba(240,237,232,0.7); }
-.skill-list li::before {
-  content: '';
-  width: 3px; height: 3px;
-  background: var(--accent);
-  flex-shrink: 0;
-  border-radius: 50%;
-}
-
-/* EXPERIENCE */
-#experience { background: var(--surface); }
-
-.exp-list { display: flex; flex-direction: column; }
-.exp-item {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 60px;
-  padding: 48px 0;
-  border-top: 1px solid var(--border);
-  position: relative;
-}
-.exp-item:last-child { border-bottom: 1px solid var(--border); }
-
-.exp-period {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.06em;
-  line-height: 1.8;
-  padding-top: 4px;
-}
-
-.exp-role {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 6px;
-  letter-spacing: -0.01em;
-}
-.exp-company {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  color: var(--accent2);
-  letter-spacing: 0.05em;
-  margin-bottom: 20px;
-}
-.exp-bullets {
-  list-style: none;
-  display: flex; flex-direction: column; gap: 10px;
-}
-.exp-bullets li {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.8;
-  padding-left: 20px;
-  position: relative;
-}
-.exp-bullets li::before {
-  content: '—';
-  position: absolute; left: 0;
-  color: var(--border);
-}
+/* EDU */
+.edu{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ed{border:2px dashed var(--line);border-radius:var(--r);padding:26px}
+.ed small{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.ed h3{font-size:24px;line-height:1.15;margin:6px 0 4px;letter-spacing:-.02em}
+.ed p{color:var(--ink2);font-size:15px}
 
 /* CONTACT */
-#contact { background: var(--bg); }
+#contact .box{background:var(--violet);color:#fff;border:2px solid var(--line);border-radius:36px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:50px;box-shadow:8px 8px 0 var(--line)}
+#contact .eyebrow{color:var(--lime)}
+#contact h2{color:#fff}
+#contact .box p{font-size:18px;color:#e4dcff;margin-bottom:22px}
+.links a{display:flex;justify-content:space-between;padding:14px 0;border-bottom:2px solid #ffffff44;text-decoration:none;font-weight:600;transition:padding .2s}
+.links a:hover{padding-left:10px;color:var(--lime)}
+form{display:flex;flex-direction:column;gap:12px}
+input,textarea{font:inherit;border:2px solid var(--line);border-radius:14px;padding:13px 16px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus{outline:4px solid var(--lime)}
+button.send{font:inherit;font-weight:800;font-size:16px;background:var(--lime);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;box-shadow:4px 4px 0 var(--line);transition:transform .15s,box-shadow .15s}
+button.send:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}
+.hint{font-family:var(--mono);font-size:12px;color:#e4dcff}
 
-.contact-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 120px;
-  align-items: start;
-}
-.contact-about {
-  font-size: 16px;
-  line-height: 2;
-  color: var(--muted);
-  max-width: 480px;
-}
-.contact-about strong { color: var(--text); font-weight: 500; }
+footer{padding:40px 0 50px;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
-.contact-links { display: flex; flex-direction: column; }
-.contact-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--border);
-  text-decoration: none;
-  transition: all 0.3s;
-  position: relative;
-  overflow: hidden;
-}
-.contact-link:first-child { border-top: 1px solid var(--border); }
-.contact-link::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: rgba(232,213,176,0.03);
-  transform: translateX(-100%);
-  transition: transform 0.4s ease;
-}
-.contact-link:hover::before { transform: translateX(0); }
-.contact-link:hover .contact-link-val { color: var(--accent); }
+/* MODAL */
+.modal{position:fixed;inset:0;background:#14110fcc;z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.sheet{background:var(--bg);border:2px solid var(--line);border-radius:28px;max-width:760px;width:100%;max-height:90vh;overflow:auto;box-shadow:8px 8px 0 var(--lime);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.sheet .top{padding:30px 34px 20px;border-bottom:2px solid var(--line);position:relative}
+.sheet .top h3{font-size:clamp(26px,4vw,38px);line-height:1.05;letter-spacing:-.025em;padding-right:44px}
+.sheet .top .tag{display:block;margin-bottom:8px}
+.close{position:absolute;right:22px;top:22px;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:20px;cursor:pointer;font-family:inherit}
+.close:hover{background:var(--coral);color:#fff}
+.sheet .in{padding:24px 34px 34px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.facts b{font-family:var(--mono);font-size:13px;background:var(--lime);border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:500}
+.sheet ul{padding-left:20px;display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+.sheet li{color:#3b362f}
+.stack{display:flex;flex-wrap:wrap;gap:7px}
+.stack span{font-family:var(--mono);font-size:12px;border:2px solid var(--line);border-radius:8px;padding:3px 10px;background:#fff}
+.gh{display:inline-block;margin-top:20px;font-weight:800;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px}
+.gh:hover{background:var(--violet)}
 
-.contact-link-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.contact-link-val {
-  font-size: 14px;
-  color: var(--text);
-  transition: color 0.3s;
-}
-.contact-arrow {
-  font-size: 18px;
-  color: var(--muted);
-  transition: all 0.3s;
-}
-.contact-link:hover .contact-arrow {
-  color: var(--accent);
-  transform: translate(4px, -4px);
-}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
 
-/* FOOTER */
-footer {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding: 32px 60px;
-  display: flex; justify-content: space-between; align-items: center;
+@media(max-width:900px){
+  nav a.l{display:none}
+  .grid,.play,.skills,.edu,.certs{grid-template-columns:1fr}
+  .card,.card.big,.card.half{grid-column:auto}
+  .zn{padding:10px 12px;font-size:12px}.ar{width:22px}
+  .stage,#contact .box{grid-template-columns:1fr}
+  #contact .box{padding:32px 24px}
+  #process{border-radius:28px;margin:0 8px}
+  .b1{width:220px;height:220px}
 }
-footer span {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.08em;
-}
-
-/* ANIMATIONS */
-@keyframes fadeUp {
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes scrollPulse {
-  0%, 100% { opacity: 0.4; transform: scaleY(1); }
-  50% { opacity: 1; transform: scaleY(1.2); }
-}
-
-.reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-.reveal-delay-1 { transition-delay: 0.1s; }
-.reveal-delay-2 { transition-delay: 0.2s; }
-.reveal-delay-3 { transition-delay: 0.3s; }
-.reveal-delay-4 { transition-delay: 0.4s; }
-
-/* MARQUEE */
-.marquee-section {
-  padding: 32px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  overflow: hidden;
-  background: var(--surface2);
-}
-.marquee-track {
-  display: flex;
-  gap: 48px;
-  animation: marquee 20s linear infinite;
-  white-space: nowrap;
-}
-.marquee-item {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  letter-spacing: 0.15em;
-  color: var(--muted);
-  text-transform: uppercase;
-  display: flex; align-items: center; gap: 48px;
-  flex-shrink: 0;
-}
-.marquee-dot {
-  width: 4px; height: 4px;
-  background: var(--accent);
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* Horizontal scroll number */
-.big-number {
-  position: absolute;
-  font-family: 'Instrument Serif', serif;
-  font-size: 300px;
-  color: rgba(255,255,255,0.02);
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
-  right: -20px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-@media (max-width: 900px) {
-  nav { padding: 20px 24px; }
-  .hero { padding: 0 24px 60px; }
-  .hero-name { font-size: 56px; }
-  .hero-bottom { flex-direction: column; gap: 40px; align-items: flex-start; }
-  .hero-stats { gap: 32px; }
-  .stat { text-align: left; }
-  section { padding: 80px 24px; }
-  .project-item { grid-template-columns: 1fr; gap: 32px; }
-  .skills-grid { grid-template-columns: 1fr; }
-  .exp-item { grid-template-columns: 1fr; gap: 16px; }
-  .contact-grid { grid-template-columns: 1fr; gap: 60px; }
-  footer { padding: 24px; flex-direction: column; gap: 12px; text-align: center; }
-  .visa-strip { display: none; }
-  .scroll-hint { display: none; }
-}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 
-<div class="cursor" id="cursor"></div>
-<div class="cursor-ring" id="cursorRing"></div>
-
-<nav>
-  <a href="#" class="nav-logo">BB.dev</a>
-  <ul class="nav-links">
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <!--li><a href="#experience">Experience</a></li-->
-    <li><a href="#contact">Contact</a></li>
-  </ul>
+<nav aria-label="Main">
+  <a class="logo" href="#top">BB<b>.</b></a>
+  <a class="l" href="#projects">Projects</a>
+  <a class="l" href="#process">Process</a>
+  <a class="l" href="#play">Play</a>
+  <a class="l" href="#contact">Contact</a>
+  <a class="cta" href="#contact">Let's talk</a>
 </nav>
 
-<!-- HERO -->
-<section class="hero" style="border-top:none; padding-top:0;">
-  <div class="hero-bg"></div>
-  <div class="hero-grid"></div>
-
-  <div class="hero-eyebrow">Data Scientist & Engineer · Melbourne, Australia</div>
-
-  <h1 class="hero-name">
-    Bhanuchandu<br><em>Bochu</em>
-  </h1>
-
-  <div class="hero-bottom">
-    <p class="hero-desc">
-      Master of Data Science candidate at <strong>RMIT University</strong>. I build production-grade data systems — from GPU-accelerated audio pipelines to multi-architecture AWS deployments — on <strong>real Australian client data</strong>.
-    </p>
-    <div class="hero-stats">
-      <div class="stat">
-       <!--<span class="stat-num">792</span>
-        <span class="stat-label">Real calls processed</span>
-      </div>
-      <div class="stat">
-        <span class="stat-num">139K+</span>
-        <span class="stat-label">Records ingested</span>
-      </div>
-      <div class="stat">
-        <span class="stat-num">3</span>
-        <span class="stat-label">AWS architectures</span>
-      </div>-->
+<header class="hero" id="top">
+  <div class="blob b1" data-s="22"></div><div class="blob b2" data-s="-30"></div><div class="blob b3" data-s="14"></div>
+  <div class="wrap">
+    <div class="kicker"><i></i>Melbourne, Australia</div>
+    <h1>Hi <span class="wave">👋</span> I'm Bhanu. I turn <span class="hl">data</span> into <span class="hl2">systems</span>.</h1>
+    <p class="lead">Data engineer with a <strong>Master of Data Science from RMIT</strong>. I build ETL pipelines, data models and BI solutions on real data, and I'm <strong>AWS and Azure certified</strong>.</p>
+    <div class="chips"><span class="chip">ETL / ELT</span><span class="chip">dbt &amp; Airflow</span><span class="chip">Data modelling</span><span class="chip">AWS &amp; Azure</span><span class="chip">BI dashboards</span></div>
+    <div class="stats">
+      <div class="stat"><b data-n="189">0</b><span>K crash records piped</span></div>
+      <div class="stat"><b data-n="792">0</b><span>Real calls processed</span></div>
+      <div class="stat"><b data-n="139">0</b><span>K word-level records</span></div>
+      <div class="stat"><b data-n="3">0</b><span>Cloud certifications</span></div>
     </div>
   </div>
+</header>
 
-  <!--div class="visa-strip">Subclass 485 · Full Work Rights · No Sponsorship Required</div-->
+<section id="projects">
+  <div class="wrap">
+    <div class="eyebrow reveal">01 · Projects</div>
+    <h2 class="reveal">Things I've built</h2>
+    <p class="sub reveal">Click any card for the full story: what I built, the numbers, and the stack.</p>
 
-  <div class="scroll-hint">
-    <div class="scroll-line"></div>
-    <span class="scroll-text">Scroll</span>
+    <div class="grid">
+<button class="card big reveal" data-p="araap">
+        <div class="thumb t-etl"><div class="flow"><div class="zn">RAW</div><div class="ar"></div><div class="zn">STAGING</div><div class="ar"></div><div class="zn win">FACTS</div></div></div>
+        <div class="body"><span class="tag">Data engineering · Mentored by a senior data engineer · 2026</span><h3>ARAAP: Accident Risk Analytics Pipeline</h3><p>A six-layer ETL pipeline on 189,385 Victorian road crash records, built with PostgreSQL, dbt and Airflow.</p><span class="more">Read the case</span></div>
+      </button>
+
+      <button class="card reveal" data-p="aws">
+        <div class="thumb t-aws"><div class="blk">EC2</div><div class="blk">ECS Fargate</div><div class="blk win">Lambda ✓</div></div>
+        <div class="body"><span class="tag">Solo · Cloud · 2026</span><h3>AWS Music Platform</h3><p>Three AWS architectures, benchmarked on 8 factors.</p><span class="more">Read the case</span></div>
+      </button>
+
+      <button class="card big reveal" data-p="voice">
+        <div class="thumb t-voice"><div class="bars"><i style="animation-delay:0s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.25s"></i><i style="animation-delay:.05s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.08s"></i><i style="animation-delay:.28s"></i><i style="animation-delay:.18s"></i></div></div>
+        <div class="body"><span class="tag">Industry partner · Heya AI × RMIT · 2026</span><h3>Voice AI Analytics Platform</h3><p>GPU audio pipeline, RAG agent and live dashboard on real call data from two Australian businesses.</p><span class="more">Read the case</span></div>
+      </button>
+
+      <button class="card reveal" data-p="gold">
+        <div class="thumb t-gold"><svg viewBox="0 0 300 140" fill="none" stroke-width="5" stroke-linecap="round"><path d="M8 110 C40 100 60 60 100 70 S160 120 200 70 S260 20 292 34" stroke="#14110F"/><path d="M8 90 C50 120 70 80 110 96 S170 40 210 60 S262 90 292 56" stroke="#fff"/></svg></div>
+        <div class="body"><span class="tag">Time series · R · 2025</span><h3>Gold vs Bitcoin</h3><p>Seven years, and a rolling window that shows what r = 0.83 hides.</p><span class="more">Read the case</span></div>
+      </button>
+
+      <button class="card half reveal" data-p="scams">
+        <div class="thumb t-scam"><i style="height:32%"></i><i style="height:48%;animation-delay:.1s"></i><i style="height:26%;animation-delay:.2s"></i><i style="height:88%;animation-delay:.3s"></i><i style="height:40%;animation-delay:.4s"></i><i style="height:58%;animation-delay:.5s"></i></div>
+        <div class="body"><span class="tag">Statistics · R · 2025</span><h3>Online Scams in Australia</h3><p>Investment scams top the loss table at $60M+.</p><span class="more">Read the case</span></div>
+      </button>
+
+      <button class="card half reveal" data-p="mining">
+        <div class="thumb t-mine"><svg viewBox="0 0 240 140"><g class="c1" fill="#6C47FF"><circle cx="62" cy="52" r="9"/><circle cx="82" cy="70" r="9"/><circle cx="52" cy="78" r="9"/></g><g class="c2" fill="#FF5A4E"><circle cx="160" cy="40" r="9"/><circle cx="182" cy="58" r="9"/><circle cx="150" cy="64" r="9"/></g><g class="c3" fill="#14110F"><circle cx="118" cy="104" r="9"/><circle cx="140" cy="116" r="9"/><circle cx="104" cy="122" r="9"/></g></svg></div>
+        <div class="body"><span class="tag">Data mining · 2025</span><h3>Classification, Clustering &amp; Rules</h3><p>Six classifiers, K-Means and Apriori on two datasets.</p><span class="more">Read the case</span></div>
+      </button>
+    </div>
   </div>
 </section>
 
-<!-- MARQUEE -->
-<div class="marquee-section">
-  <div class="marquee-track">
-    <span class="marquee-item">Python <span class="marquee-dot"></span></span>
-    <span class="marquee-item">FastAPI <span class="marquee-dot"></span></span>
-    <span class="marquee-item">PostgreSQL <span class="marquee-dot"></span></span>
-    <span class="marquee-item">LangChain <span class="marquee-dot"></span></span>
-    <span class="marquee-item">AWS Lambda <span class="marquee-dot"></span></span>
-    <span class="marquee-item">Docker <span class="marquee-dot"></span></span>
-    <span class="marquee-item">PyTorch <span class="marquee-dot"></span></span>
-    <span class="marquee-item">Apache Spark <span class="marquee-dot"></span></span>
-    <span class="marquee-item">R · ggplot2 <span class="marquee-dot"></span></span>
-    <span class="marquee-item">Power BI <span class="marquee-dot"></span></span>
-    <span class="marquee-item">Tableau <span class="marquee-dot"></span></span>
-    <span class="marquee-item">RAG Systems <span class="marquee-dot"></span></span>
-    <!-- Duplicate for seamless loop -->
-    <span class="marquee-item">Python <span class="marquee-dot"></span></span>
-    <span class="marquee-item">FastAPI <span class="marquee-dot"></span></span>
-    <span class="marquee-item">PostgreSQL <span class="marquee-dot"></span></span>
-    <span class="marquee-item">LangChain <span class="marquee-dot"></span></span>
-    <span class="marquee-item">AWS Lambda <span class="marquee-dot"></span></span>
-    <span class="marquee-item">Docker <span class="marquee-dot"></span></span>
-    <span class="marquee-item">PyTorch <span class="marquee-dot"></span></span>
-    <span class="marquee-item">Apache Spark <span class="marquee-dot"></span></span>
-    <span class="marquee-item">R · ggplot2 <span class="marquee-dot"></span></span>
-    <span class="marquee-item">Power BI <span class="marquee-dot"></span></span>
-    <span class="marquee-item">Tableau <span class="marquee-dot"></span></span>
-    <span class="marquee-item">RAG Systems <span class="marquee-dot"></span></span>
+<section id="process" style="margin-top:20px">
+  <div class="wrap">
+    <div class="eyebrow reveal">02 · Process</div>
+    <h2 class="reveal">How I build</h2>
+    <p class="sub reveal">How the ARAAP pipeline moves Victorian crash data from raw landing to analytics-ready tables. Tap through.</p>
+    <div class="steps" id="steps"></div>
+    <div class="stage reveal" id="stage"></div>
+  </div>
+</section>
+
+<section id="play">
+  <div class="wrap">
+    <div class="eyebrow reveal">03 · Play</div>
+    <h2 class="reveal">Side explorations</h2>
+    <p class="sub reveal">Earlier analysis projects, public on GitHub. Python, Jupyter and Power BI.</p>
+    <div class="play">
+      <a class="tile reveal" href="https://github.com/bhanumad/Foreign_direct_investment_Analysis" target="_blank" rel="noopener"><div class="emoji">🌍</div><h3>Foreign Direct Investment</h3><p>FDI trends across countries, industries and time, in Power BI and Python.</p><span>View on GitHub ↗</span></a>
+      <a class="tile reveal" href="https://github.com/bhanumad/Big_-data_census" target="_blank" rel="noopener"><div class="emoji">🏈</div><h3>Big Games Census</h3><p>Super Bowl history from 1930 to 2020: teams, players and trends.</p><span>View on GitHub ↗</span></a>
+      <a class="tile reveal" href="https://github.com/bhanumad/FIFA_WorldCup_Analysis" target="_blank" rel="noopener"><div class="emoji">⚽</div><h3>FIFA World Cup</h3><p>Player performance, team statistics and trends across World Cup editions.</p><span>View on GitHub ↗</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="eyebrow reveal">04 · Toolkit</div>
+    <h2 class="reveal">What I work with</h2>
+    <div class="skills" style="margin-top:36px">
+      <div class="sk reveal"><h4>ETL &amp; data engineering</h4><ul><li>ETL / ELT pipelines</li><li>dbt</li><li>Apache Airflow</li><li>Data integration</li><li>Data ingestion</li><li>Data lineage</li></ul></div>
+      <div class="sk reveal"><h4>Data warehousing</h4><ul><li>PostgreSQL</li><li>DynamoDB</li><li>MongoDB</li><li>Dimensional modelling</li><li>OLAP / OLTP</li><li>Query optimisation</li></ul></div>
+      <div class="sk reveal"><h4>BI &amp; visualisation</h4><ul><li>Power BI</li><li>Microsoft Fabric (in progress)</li><li>Tableau</li><li>Chart.js</li><li>Dashboards</li></ul></div>
+      <div class="sk reveal"><h4>Cloud</h4><ul><li>AWS: Lambda, EC2, ECS Fargate, S3, CloudWatch</li><li>Azure</li><li>Google Cloud Run</li></ul></div>
+      <div class="sk reveal"><h4>Programming &amp; tools</h4><ul><li>SQL</li><li>Python</li><li>Pandas</li><li>SQLAlchemy</li><li>FastAPI</li><li>Scala</li><li>Docker</li><li>Git</li><li>Spark</li><li>Hadoop</li></ul></div>
+      <div class="sk reveal"><h4>Data ops &amp; governance</h4><ul><li>Data quality</li><li>Data validation</li><li>Data security</li><li>Documentation</li></ul></div>
+    </div>
+    <div class="edu" style="margin-top:34px">
+      <div class="ed reveal"><small>Jul 2024 – Jul 2026 · Melbourne</small><h3>Master of Data Science</h3><p>RMIT University</p></div>
+      <div class="ed reveal"><small>May 2020 – Apr 2023 · Chennai</small><h3>Bachelor of Computer Applications</h3><p>Madras University</p></div>
+    </div>
+    <div class="eyebrow reveal" style="margin-top:50px">Certifications</div>
+    <div class="certs">
+      <div class="cert reveal"><small>Amazon Web Services · 2026</small><h3>AWS Certified Cloud Practitioner (CLF-C02)</h3></div>
+      <div class="cert reveal"><small>Microsoft · October 2026</small><h3>Azure Fundamentals (AZ-900)</h3></div>
+      <div class="cert prog reveal"><small>Microsoft · In progress</small><h3>Fabric Data Engineer Associate (DP-700)</h3></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="box reveal">
+      <div>
+        <div class="eyebrow">05 · Contact</div>
+        <h2>Let's build something.</h2>
+        <p>Looking for a graduate or entry-level data role in Australia. If something here fits what your team does, say hi.</p>
+        <div class="links">
+          <a href="mailto:bochu.bhanuchandu@gmail.com">Email <span>bochu.bhanuchandu@gmail.com ↗</span></a>
+          <a href="https://www.linkedin.com/in/bochu-bhanuchandu" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
+          <a href="https://github.com/bhanumad" target="_blank" rel="noopener">GitHub <span>github.com/bhanumad ↗</span></a>
+        </div>
+      </div>
+      <form id="f">
+        <input id="fn" placeholder="Your name" required>
+        <input id="fe" type="email" placeholder="Your email" required>
+        <textarea id="fm" placeholder="What's on your mind?" required></textarea>
+        <button class="send" type="submit">Send message</button>
+        <span class="hint">Opens your email app with the message ready to send.</span>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>© 2026 Bhanuchandu Bochu</span><span>Melbourne, Australia</span></div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="sheet">
+    <div class="top"><span class="tag" id="mtag"></span><h3 id="mt"></h3><button class="close" id="mx" aria-label="Close">×</button></div>
+    <div class="in" id="mb"></div>
   </div>
 </div>
 
-<!-- PROJECTS -->
-<section id="projects">
-  <div class="section-label reveal">01 — Selected Work</div>
-  <h2 class="section-title reveal reveal-delay-1">Projects that<br><em>actually shipped</em></h2>
-
-  <div class="projects-list">
-
-    <div class="project-item reveal">
-      <div class="project-left">
-        <div class="project-num">01 / 06</div>
-        <div class="project-badge featured">Industry Partner</div>
-        <div class="project-date">Heya AI × RMIT<br>2026</div>
-        <div class="big-number">01</div>
-      </div>
-      <div class="project-right">
-        <h3 class="project-title">Voice AI Analytics Platform</h3>
-        <div class="project-client">Client: Heya AI — Australian AI voice agent startup</div>
-        <p class="project-desc">Heya AI's clients couldn't understand what was happening on their own calls. I designed and built the system that changed that — a full-stack audio intelligence platform extracting acoustic signals from raw recordings and making them queryable through a natural language interface. Built on real production data from two Australian businesses.</p>
-        <div class="project-stats-row">
-          <span class="project-stat-pill">792 real calls</span>
-          <span class="project-stat-pill">139,663 records</span>
-          <span class="project-stat-pill">9-table DB schema</span>
-          <span class="project-stat-pill">41% silence ratio surfaced</span>
-          <span class="project-stat-pill">2 AU clients</span>
-        </div>
-        <div class="project-tech-row">
-          <span class="project-tech">Python</span>
-          <span class="project-tech">FastAPI</span>
-          <span class="project-tech">PostgreSQL</span>
-          <span class="project-tech">LangChain</span>
-          <span class="project-tech">RAG</span>
-          <span class="project-tech">Chroma</span>
-          <span class="project-tech">pyannote.audio</span>
-          <span class="project-tech">librosa</span>
-          <span class="project-tech">CUDA/PyTorch</span>
-          <span class="project-tech">Chart.js</span>
-          <span class="project-tech">Groq (Llama 3.1)</span>
-          <span class="project-tech">SQLAlchemy</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="project-item reveal">
-      <div class="project-left">
-        <div class="project-num">02 / 06</div>
-        <div class="project-badge">Solo · Cloud</div>
-        <div class="project-date">RMIT COSC2626<br>2026</div>
-      </div>
-      <div class="project-right">
-        <h3 class="project-title">AWS Music Platform — Three-Architecture Deployment</h3>
-        <div class="project-client">Cloud Computing · Solo Developer</div>
-        <p class="project-desc">Built the same full-stack application across three independent AWS architectures — EC2, ECS Fargate, and Lambda — benchmarked across 8 factors, and delivered a written recommendation. Caught four DynamoDB edge cases that would have caused silent data loss with naive key design.</p>
-        <div class="project-stats-row">
-          <span class="project-stat-pill">3 AWS architectures</span>
-          <span class="project-stat-pill">4 edge cases resolved</span>
-          <span class="project-stat-pill">2 DynamoDB indexes</span>
-          <span class="project-stat-pill">Solo delivery</span>
-        </div>
-        <div class="project-tech-row">
-          <span class="project-tech">Python</span>
-          <span class="project-tech">Flask</span>
-          <span class="project-tech">React 18</span>
-          <span class="project-tech">DynamoDB</span>
-          <span class="project-tech">AWS Lambda</span>
-          <span class="project-tech">EC2</span>
-          <span class="project-tech">ECS Fargate</span>
-          <span class="project-tech">Docker</span>
-          <span class="project-tech">API Gateway</span>
-          <span class="project-tech">Nginx</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="project-item reveal">
-      <div class="project-left">
-        <div class="project-num">03 / 06</div>
-        <div class="project-badge">Statistical Analysis</div>
-        <div class="project-date">RMIT Applied Analytics<br>2025</div>
-      </div>
-      <div class="project-right">
-        <h3 class="project-title">Online Scams in Australia — Statistical Investigation</h3>
-        <div class="project-client">Australian Scam Data · ACCC/Scamwatch Dataset</div>
-        <p class="project-desc">Deep statistical investigation into Australian online scam patterns. Investment scams emerged as the dominant loss category at over $60M AUD across 4,000+ reported incidents. Built 10+ publication-quality visualisations surfacing patterns across age groups and contact modes.</p>
-        <div class="project-stats-row">
-          <span class="project-stat-pill">$60M+ AUD analysed</span>
-          <span class="project-stat-pill">8 age segments</span>
-          <span class="project-stat-pill">10+ visualisations</span>
-        </div>
-        <div class="project-tech-row">
-          <span class="project-tech">R</span>
-          <span class="project-tech">ggplot2</span>
-          <span class="project-tech">tidyverse</span>
-          <span class="project-tech">dplyr</span>
-          <span class="project-tech">Statistical Analysis</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="project-item reveal">
-      <div class="project-left">
-        <div class="project-num">04 / 06</div>
-        <div class="project-badge">Time Series</div>
-        <div class="project-date">RMIT MATH1324<br>2025</div>
-      </div>
-      <div class="project-right">
-        <h3 class="project-title">Gold vs Bitcoin — 7-Year Financial Time Series</h3>
-        <div class="project-client">Financial Data · 2018–2025</div>
-        <p class="project-desc">Seven years of Gold and Bitcoin price data. The headline finding — r = 0.83 — tells one story. The 6-month rolling correlation window tells a far more interesting one: regime shifts in 2019, 2020, 2024, and a breakdown in 2025 that a single correlation coefficient completely misses.</p>
-        <div class="project-stats-row">
-          <span class="project-stat-pill">1,804 Gold records</span>
-          <span class="project-stat-pill">2,557 Bitcoin records</span>
-          <span class="project-stat-pill">r = 0.83</span>
-          <span class="project-stat-pill">6-month rolling window</span>
-        </div>
-        <div class="project-tech-row">
-          <span class="project-tech">R</span>
-          <span class="project-tech">tidyverse</span>
-          <span class="project-tech">zoo</span>
-          <span class="project-tech">plotly</span>
-          <span class="project-tech">ggplot2</span>
-          <span class="project-tech">OLS Regression</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="project-item reveal">
-      <div class="project-left">
-        <div class="project-num">05 / 06</div>
-        <div class="project-badge">Data Mining</div>
-        <div class="project-date">RMIT COSC2110<br>2025</div>
-      </div>
-      <div class="project-right">
-        <h3 class="project-title">Classification, Clustering & Association Rules</h3>
-        <div class="project-client">Medical Dataset (3,772 instances) · IMDB Dataset (5,043 films)</div>
-        <p class="project-desc">Benchmarked 6 classifiers on a medical hypothyroid dataset — AdaBoost hit 87%. Applied K-Means to 5,043 IMDB films revealing 3 natural market tiers. Extracted Apriori association rules at 0.98 confidence. Chose Recall over accuracy because in medical data, a false negative is far more costly than a false positive.</p>
-        <div class="project-stats-row">
-          <span class="project-stat-pill">87% AdaBoost accuracy</span>
-          <span class="project-stat-pill">6 classifiers</span>
-          <span class="project-stat-pill">K-Means k=3</span>
-          <span class="project-stat-pill">Confidence 0.98</span>
-        </div>
-        <div class="project-tech-row">
-          <span class="project-tech">Weka</span>
-          <span class="project-tech">Neural Networks</span>
-          <span class="project-tech">Random Forest</span>
-          <span class="project-tech">AdaBoost</span>
-          <span class="project-tech">K-Means</span>
-          <span class="project-tech">Apriori</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="project-item reveal">
-      <div class="project-left">
-        <div class="project-num">06 / 06</div>
-        <div class="project-badge">Data Visualisation</div>
-        <div class="project-date">RMIT Data Viz<br>2025</div>
-      </div>
-      <div class="project-right">
-        <h3 class="project-title">Vaccine Safety Beliefs — Visualisation Critique & Reconstruction</h3>
-        <div class="project-client">Wellcome Global Monitor · Gallup World Poll 2018</div>
-        <p class="project-desc">Critically evaluated the Wellcome Global Monitor visualisation across 6 world regions. Identified 3 design failures — colour-blindness inaccessibility, data density overload, and label ambiguity. Rebuilt as an accessible horizontal bar chart with direct data labels and clear regional medians.</p>
-        <div class="project-stats-row">
-          <span class="project-stat-pill">6 global regions</span>
-          <span class="project-stat-pill">3 design flaws fixed</span>
-          <span class="project-stat-pill">Accessibility-first</span>
-        </div>
-        <div class="project-tech-row">
-          <span class="project-tech">R</span>
-          <span class="project-tech">ggplot2</span>
-          <span class="project-tech">Data Communication</span>
-          <span class="project-tech">Accessibility</span>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- SKILLS -->
-<section id="skills">
-  <div class="section-label reveal">02 — Capabilities</div>
-  <h2 class="section-title reveal reveal-delay-1">What I<br><em>actually know</em></h2>
-  <div class="skills-grid">
-    <div class="skill-group reveal">
-      <div class="skill-group-title">Languages</div>
-      <ul class="skill-list">
-        <li>Python — Pandas, NumPy, Scikit-learn</li>
-        <li>R — ggplot2, tidyverse, zoo</li>
-        <li>SQL · Scala</li>
-        <li>HTML · CSS · JavaScript</li>
-      </ul>
-    </div>
-    <div class="skill-group reveal reveal-delay-1">
-      <div class="skill-group-title">Machine Learning & AI</div>
-      <ul class="skill-list">
-        <li>TensorFlow · PyTorch · Scikit-learn</li>
-        <li>NLP · Time Series Analysis</li>
-        <li>LangChain · RAG Systems</li>
-        <li>Ensemble Methods · Neural Networks</li>
-      </ul>
-    </div>
-    <div class="skill-group reveal reveal-delay-2">
-      <div class="skill-group-title">Data Engineering</div>
-      <ul class="skill-list">
-        <li>Apache Spark · Hadoop</li>
-        <li>PostgreSQL · DynamoDB · MongoDB</li>
-        <li>SQLAlchemy · ETL Pipelines</li>
-        <li>FastAPI · REST API Design</li>
-      </ul>
-    </div>
-    <div class="skill-group reveal reveal-delay-1">
-      <div class="skill-group-title">Cloud & DevOps</div>
-      <ul class="skill-list">
-        <li>AWS Lambda · EC2 · ECS Fargate</li>
-        <li>S3 · API Gateway · DynamoDB</li>
-        <li>Docker · ECR · CloudWatch</li>
-        <li>Git · GitHub · AWS CLI</li>
-      </ul>
-    </div>
-    <div class="skill-group reveal reveal-delay-2">
-      <div class="skill-group-title">Visualisation & BI</div>
-      <ul class="skill-list">
-        <li>Power BI · Tableau</li>
-        <li>ggplot2 · plotly · Chart.js</li>
-        <li>Dashboard Development</li>
-        <li>Data Storytelling</li>
-      </ul>
-    </div>
-    <div class="skill-group reveal reveal-delay-3">
-      <div class="skill-group-title">Analytics</div>
-      <ul class="skill-list">
-        <li>Statistical Inference · Hypothesis Testing</li>
-        <li>Regression · Classification · Clustering</li>
-        <li>A/B Testing · Association Rules</li>
-        <li>ARIMA · Rolling Correlation</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- EXPERIENCE -->
-<!--
-<section id="experience">
-  <div class="section-label reveal">03 — Background</div>
-  <h2 class="section-title reveal reveal-delay-1">Where I've<br><em>been</em></h2>
-
-  <div class="exp-list">
-    <div class="exp-item reveal">
-      <div class="exp-period">May 2025 – Present<br><br>Melbourne, VIC<br>Australia</div>
-      <div>
-        <div class="exp-role">Store Team Member</div>
-        <div class="exp-company">EG Fuel Australia · Craigieburn</div>
-        <ul class="exp-bullets">
-          <li>Supporting myself through my Masters degree while working nights and weekends in Craigieburn — the same community Hume City Council serves.</li>
-          <li>Maintained accurate daily sales records, cash reconciliation, and inventory tracking using point-of-sale systems across high-volume shift operations.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="exp-item reveal">
-      <div class="exp-period">Nov 2023 – Aug 2024<br><br>Bangalore, India</div>
-      <div>
-        <div class="exp-role">Junior Data Analyst</div>
-        <div class="exp-company">Unified Mentor</div>
-        <ul class="exp-bullets">
-          <li>Collected, cleaned, and analysed datasets using Python and SQL, building Power BI and Tableau dashboards to communicate insights to technical and non-technical stakeholders.</li>
-          <li>Applied predictive modelling to forecast trends from historical data and generated structured reports with tailored recommendations.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="exp-item reveal">
-      <div class="exp-period">Nov 2023 – Aug 2024<br><br>Bangalore, India</div>
-      <div>
-        <div class="exp-role">Business Development Analyst</div>
-        <div class="exp-company">Graphy Labs Pvt Ltd (Unacademy Group)</div>
-        <ul class="exp-bullets">
-          <li>Managed lead qualification pipeline using CRM systems, maintaining accurate customer records across a large-scale EdTech platform.</li>
-          <li>Prepared structured reports summarising customer interaction trends, supporting data-driven decision-making for the sales team.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
-  <div style="margin-top: 100px;">
-    <div class="section-label reveal">04 — Education</div>
-    <h2 class="section-title reveal reveal-delay-1">Where I<br><em>studied</em></h2>
-    <div class="exp-list">
-      <div class="exp-item reveal">
-        <div class="exp-period">Jul 2024 – Jul 2026<br><br>Melbourne, VIC</div>
-        <div>
-          <div class="exp-role">Master of Data Science</div>
-          <div class="exp-company">RMIT University</div>
-          <ul class="exp-bullets">
-            <li>Machine Learning · Statistical Inference · Big Data Engineering · NLP · Time Series Analysis · Cloud Computing · Data Mining · Data Visualisation · Applied Analytics</li>
-            <li>Industry project: Voice AI Analytics Platform for Heya AI — production deployment on real Australian client data.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="exp-item reveal">
-        <div class="exp-period">May 2020 – Apr 2023<br><br>Chennai, India</div>
-        <div>
-          <div class="exp-role">Bachelor of Computer Applications</div>
-          <div class="exp-company">Madras University</div>
-          <ul class="exp-bullets">
-            <li>Data Structures · Algorithms · Database Management Systems · Computer Networks · Software Engineering · Java · Python · C++</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
--->
-<!-- CONTACT -->
-<section id="contact" style="background: var(--surface2);">
-  <div class="section-label reveal">05 — Get in Touch</div>
-  <h2 class="section-title reveal reveal-delay-1">Let's<br><em>talk</em></h2>
-  <div class="contact-grid">
-    <div class="contact-about reveal">
-      I moved to Australia to build something real. I am finishing a Master of Data Science at RMIT, graduating July 2026, and actively looking for graduate, entry-level, and analyst roles anywhere in Australia.<br><br>
-      If something I have built looks relevant to what your team is working on — I would love to talk.
-    </div>
-    <div class="reveal reveal-delay-2">
-      <div class="contact-links">
-        <a href="mailto:bochu.bhanuchandu@gmail.com" class="contact-link">
-          <span class="contact-link-label">Email</span>
-          <span class="contact-link-val">bochu.bhanuchandu@gmail.com</span>
-        </a>
-        <a href="tel:+61466606091" class="contact-link">
-          <span class="contact-link-label">Phone</span>
-          <span class="contact-link-val">+61 466 606 091</span>
-        </a>
-        <a href="https://www.linkedin.com/in/bochu-bhanuchandu" target="_blank" class="contact-link">
-          <span class="contact-link-label">LinkedIn</span>
-          <span class="contact-link-val">linkedin.com/in/bochu-bhanuchandu</span>
-        </a>
-        <a href="https://github.com/bhanumad" target="_blank" class="contact-link">
-          <span class="contact-link-label">GitHub</span>
-          <span class="contact-link-val">github.com/bhanumad</span>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <span>Bhanuchandu Bochu © 2026</span>
-  <span>Master of Data Science · RMIT University · Melbourne</span>
-  <span>Built with intention.</span>
-</footer>
-
 <script>
-// Custom cursor
-const cursor = document.getElementById('cursor');
-const ring = document.getElementById('cursorRing');
-let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+const P={
+araap:{tag:'Data engineering · Mentored by a senior data engineer · 2026',t:'ARAAP: Accident Risk Analysis & Analytics Pipeline',
+facts:['189,385 crash records','6-layer ETL','3-zone trust model','14 years of data','dbt tests + lineage'],
+b:['Architected a six-layer ETL pipeline processing 189,385 Victorian road crash records across a three-zone trust model (raw landing, cleaned staging, analytics-ready fact tables), following enterprise data warehouse patterns.','Designed and optimised dimensional fact tables and aggregated views in PostgreSQL 16, supporting analytical queries across 14 years of historical data with a BI-ready data model.','Built dbt SQL transformation models with version-controlled migrations, automated data quality tests and lineage documentation.','Implemented Apache Airflow orchestration with dependency management, retry logic and failure alerting for reliable, self-healing pipeline runs.','Documented architecture decisions, pipeline design and best practices to support knowledge sharing across the analytics stack.'],
+s:['PostgreSQL 16','dbt','Apache Airflow','SQL','Python'],link:'https://github.com/bhanumad/araap-data-pipeline'},
+voice:{tag:'Industry partner · Heya AI × RMIT · 2026 · COSC2667/2777',t:'Voice AI Analytics Platform',role:'Data Engineer + Full-Stack Developer',
+facts:['792 real calls','139,663 word records','9-table schema','371 embedded docs','41% avg silence ratio','2 AU clients'],
+b:['Engineered a GPU-accelerated audio processing pipeline (CUDA/PyTorch + pyannote.audio) processing 792 real call recordings from two Australian businesses, extracting 8 acoustic features per turn and ingesting 139,663 word-level timing records into a production PostgreSQL database with a 9-table relational schema.',
+'Built a LangChain RAG agent with dual-path query routing (SQL aggregation for statistical questions, Chroma vector search for qualitative ones) across 371 embedded documents, enabling natural-language analytics for non-technical business users. It surfaced a 41% average silence ratio as a key client insight.',
+'Developed a FastAPI backend with 5 REST endpoints, multi-tenant data isolation via header authentication, and a live Chart.js dashboard with 8 visualisation components including KPI cards, an engagement gauge and talk-time splits.'],
+s:['Python','FastAPI','PostgreSQL','SQLAlchemy','LangChain','RAG','Chroma','pyannote.audio','librosa','CUDA/PyTorch','Chart.js','Groq (Llama 3.1)']},
+aws:{tag:'Solo · Cloud Computing · RMIT COSC2626 · 2026',t:'AWS Music Subscription Platform: three-architecture deployment',
+facts:['3 architectures','8 evaluation factors','4 edge cases fixed','GSI + LSI'],
+b:['Designed and benchmarked three independent AWS backend architectures (EC2, ECS Fargate, Lambda) across 8 evaluation factors including scalability, cost, cold start and REST compliance, and delivered a written recommendation for Lambda as the optimal production solution.',
+'Engineered a DynamoDB composite key schema (PK: artist, SK: title#album) after identifying 4 duplicate edge cases causing silent data loss, and added a Global Secondary Index and a Local Secondary Index to support efficient queries without full table scans.'],
+s:['Python','Flask','React 18','DynamoDB','AWS Lambda','EC2','ECS Fargate','Docker','API Gateway','ECR','Nginx']},
+scams:{tag:'Statistics · RMIT Applied Analytics · 2025',t:'Online Scams in Australia: statistical investigation',
+facts:['8 age groups','4,000+ incidents','$60M+ AUD top category','10+ charts'],
+b:['Analysed Australian scam financial-loss data across 8 age groups using R, identifying investment scams exceeding $60M AUD as the highest-loss category across 4,000+ incidents.','Built 10+ ggplot2 visualisations communicating the findings to non-technical audiences.'],
+s:['R','ggplot2','tidyverse','dplyr','Statistical analysis']},
+gold:{tag:'Time series · RMIT MATH1324 · 2025',t:'Gold vs Bitcoin: 7-year financial time series',
+facts:['1,804 Gold records','2,557 Bitcoin records','r = 0.83','6-month rolling window'],
+b:['Built a 6-month rolling correlation model (zoo) detecting regime shifts between Gold and Bitcoin over 7 years, and confirmed r = 0.83 via OLS regression.','Applied a log transformation validated through Q-Q plots and skewness/kurtosis analysis.'],
+s:['R','tidyverse','zoo','plotly','ggplot2','OLS regression']},
+mining:{tag:'Data mining · RMIT COSC2110 · 2025',t:'Classification, clustering & association rules',
+facts:['87% AdaBoostM1','6 classifiers','K-Means k=3','Apriori conf. 0.98'],
+b:['Benchmarked 6 classifiers on a 3,772-instance medical dataset, reaching 87% accuracy with AdaBoostM1, and chose Recall as the primary metric for class-imbalanced clinical data.','Applied K-Means (k=3) to 5,043 films, identifying 3 market tiers, and extracted Apriori association rules at confidence 0.98.'],
+s:['Weka','Neural Networks (MLP)','Random Forest','AdaBoost','K-Means','Apriori']}
+};
+const $=s=>document.querySelector(s), m=$('#modal');
+function open(k){const p=P[k];$('#mtag').textContent=p.tag;$('#mt').textContent=p.t;
+ $('#mb').innerHTML=(p.role?`<p style="font-family:var(--mono);font-size:13px;color:var(--ink2);margin-bottom:16px">${p.role}</p>`:'')+
+ `<div class="facts">${p.facts.map(f=>`<b>${f}</b>`).join('')}</div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="stack">${p.s.map(x=>`<span>${x}</span>`).join('')}</div>`+(p.link?`<a class="gh" href="${p.link}" target="_blank" rel="noopener">View on GitHub ↗</a>`:'');
+ m.classList.add('open');document.body.style.overflow='hidden';$('#mx').focus();}
+function close(){m.classList.remove('open');document.body.style.overflow=''}
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>open(c.dataset.p)));
+$('#mx').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
-document.addEventListener('mousemove', e => {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-  cursor.style.left = mouseX - 5 + 'px';
-  cursor.style.top = mouseY - 5 + 'px';
-});
+// process stepper (stages taken from the Voice AI project)
+const S=[
+{n:'Land',t:'Raw data lands untouched',d:'189,385 Victorian road crash records enter a raw landing zone first, the first of three zones in the pipeline\'s trust model.',e:['189,385 records','Raw landing zone']},
+{n:'Clean',t:'Staging cleans it up',d:'Records move into cleaned staging, where they are validated before anything downstream depends on them.',e:['Cleaned staging','Data validation']},
+{n:'Model',t:'Facts built for analysis',d:'Dimensional fact tables and aggregated views in PostgreSQL 16 support analytical queries across 14 years of history.',e:['PostgreSQL 16','Dimensional fact tables','14 years of data']},
+{n:'Transform',t:'dbt makes it testable',d:'dbt SQL models bring version-controlled migrations, automated data quality tests and lineage documentation.',e:['dbt models','Automated tests','Lineage docs']},
+{n:'Orchestrate',t:'Airflow keeps it running',d:'Apache Airflow handles dependencies, retries and failure alerting, so runs recover without hand-holding.',e:['Apache Airflow','Retry logic','Failure alerting']}];
+const st=$('#steps'),sg=$('#stage');
+function show(i){st.querySelectorAll('.step').forEach((b,j)=>b.classList.toggle('on',i===j));
+ const s=S[i];sg.innerHTML=`<div><h3>${i+1}. ${s.t}</h3><p>${s.d}</p></div><div class="ev">${s.e.map(x=>'→ '+x).join('<br>')}</div>`;}
+S.forEach((s,i)=>{const b=document.createElement('button');b.className='step';b.textContent=s.n;b.onclick=()=>show(i);st.appendChild(b)});show(0);
 
-function animateRing() {
-  ringX += (mouseX - ringX - 18) * 0.12;
-  ringY += (mouseY - ringY - 18) * 0.12;
-  ring.style.left = ringX + 'px';
-  ring.style.top = ringY + 'px';
-  requestAnimationFrame(animateRing);
-}
-animateRing();
+// reveal + counters
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;let c=0;const t=setInterval(()=>{c+=Math.ceil(n/40);if(c>=n){c=n;clearInterval(t)}el.textContent=c},28)});
 
-// Hover effect on interactive elements
-document.querySelectorAll('a, button, .project-item, .skill-group, .contact-link').forEach(el => {
-  el.addEventListener('mouseenter', () => ring.classList.add('hover'));
-  el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
-});
+// blob parallax
+addEventListener('mousemove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+ document.querySelectorAll('.blob').forEach(b=>{const s=+b.dataset.s;b.style.transform=`translate(${x*s*2}px,${y*s*2}px)`})});
 
-// Scroll reveal
-const reveals = document.querySelectorAll('.reveal');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-    }
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
-
-reveals.forEach(el => observer.observe(el));
-
-// Nav background on scroll
-const nav = document.querySelector('nav');
-window.addEventListener('scroll', () => {
-  if (window.scrollY > 80) {
-    nav.style.background = 'rgba(8,8,8,0.95)';
-    nav.style.backdropFilter = 'blur(20px)';
-    nav.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
-  } else {
-    nav.style.background = 'transparent';
-    nav.style.backdropFilter = 'none';
-    nav.style.borderBottom = 'none';
-  }
-});
-
-// Parallax on hero grid
-window.addEventListener('scroll', () => {
-  const scrolled = window.scrollY;
-  const grid = document.querySelector('.hero-grid');
-  if (grid) grid.style.transform = `translateY(${scrolled * 0.3}px)`;
-});
+// contact form -> mailto
+$('#f').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('#fn').value,em=$('#fe').value,msg=$('#fm').value;
+ location.href='mailto:bochu.bhanuchandu@gmail.com?subject='+encodeURIComponent('Portfolio message from '+n)+'&body='+encodeURIComponent(msg+'\n\n'+n+' ('+em+')');});
 </script>
 </body>
 </html>
