@@ -244,8 +244,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
     <div class="grid">
 <button class="card big reveal" data-p="araap">
-        <div class="thumb t-etl"><div class="flow"><div class="zn">RAW</div><div class="ar"></div><div class="zn">STAGING</div><div class="ar"></div><div class="zn win">FACTS</div></div></div>
-        <div class="body"><span class="tag">Data engineering · Mentored by a senior data engineer · 2026</span><h3>ARAAP: Accident Risk Analytics Pipeline</h3><p>A six-layer ETL pipeline on 189,385 Victorian road crash records, built with PostgreSQL, dbt and Airflow.</p><span class="more">Read the case</span></div>
+        <div class="thumb t-etl"><div class="flow"><div class="zn">BRONZE</div><div class="ar"></div><div class="zn">SILVER</div><div class="ar"></div><div class="zn win">GOLD</div></div></div>
+        <div class="body"><span class="tag">Data engineering · Microsoft Fabric · 2026</span><h3>ARAAP: Accident Risk Analytics Platform</h3><p>A metadata-driven medallion lakehouse that turns 189K Victorian road crash records into a star schema, a severity model and a Power BI dashboard.</p><span class="more">Read the case</span></div>
       </button>
 
       <button class="card reveal" data-p="aws">
@@ -280,7 +280,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   <div class="wrap">
     <div class="eyebrow reveal">02 · Process</div>
     <h2 class="reveal">How I build</h2>
-    <p class="sub reveal">How the ARAAP pipeline moves Victorian crash data from raw landing to analytics-ready tables. Tap through.</p>
+    <p class="sub reveal">The ARAAP medallion pipeline on Microsoft Fabric, from raw CKAN export to dashboard. Tap through.</p>
     <div class="steps" id="steps"></div>
     <div class="stage reveal" id="stage"></div>
   </div>
@@ -304,10 +304,10 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
     <div class="eyebrow reveal">04 · Toolkit</div>
     <h2 class="reveal">What I work with</h2>
     <div class="skills" style="margin-top:36px">
-      <div class="sk reveal"><h4>ETL &amp; data engineering</h4><ul><li>ETL / ELT pipelines</li><li>dbt</li><li>Apache Airflow</li><li>Data integration</li><li>Data ingestion</li><li>Data lineage</li></ul></div>
+      <div class="sk reveal"><h4>ETL &amp; data engineering</h4><ul><li>ETL / ELT pipelines</li><li>PySpark</li><li>Delta Lake</li><li>dbt</li><li>Apache Airflow</li><li>Data integration</li><li>Data ingestion</li><li>Data lineage</li></ul></div>
       <div class="sk reveal"><h4>Data warehousing</h4><ul><li>PostgreSQL</li><li>DynamoDB</li><li>MongoDB</li><li>Dimensional modelling</li><li>OLAP / OLTP</li><li>Query optimisation</li></ul></div>
       <div class="sk reveal"><h4>BI &amp; visualisation</h4><ul><li>Power BI</li><li>Microsoft Fabric (in progress)</li><li>Tableau</li><li>Chart.js</li><li>Dashboards</li></ul></div>
-      <div class="sk reveal"><h4>Cloud</h4><ul><li>AWS: Lambda, EC2, ECS Fargate, S3, CloudWatch</li><li>Azure</li><li>Google Cloud Run</li></ul></div>
+      <div class="sk reveal"><h4>Cloud</h4><ul><li>AWS: Lambda, EC2, ECS Fargate, S3, CloudWatch</li><li>Azure</li><li>Microsoft Fabric</li><li>Google Cloud Run</li></ul></div>
       <div class="sk reveal"><h4>Programming &amp; tools</h4><ul><li>SQL</li><li>Python</li><li>Pandas</li><li>SQLAlchemy</li><li>FastAPI</li><li>Scala</li><li>Docker</li><li>Git</li><li>Spark</li><li>Hadoop</li></ul></div>
       <div class="sk reveal"><h4>Data ops &amp; governance</h4><ul><li>Data quality</li><li>Data validation</li><li>Data security</li><li>Documentation</li></ul></div>
     </div>
@@ -359,17 +359,21 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
 <script>
 const P={
-araap:{tag:'Data engineering · Mentored by a senior data engineer · 2026',t:'ARAAP: Accident Risk Analysis & Analytics Pipeline',
-facts:['189,385 crash records','6-layer ETL','3-zone trust model','14 years of data','dbt tests + lineage'],
-b:['Architected a six-layer ETL pipeline processing 189,385 Victorian road crash records across a three-zone trust model (raw landing, cleaned staging, analytics-ready fact tables), following enterprise data warehouse patterns.','Designed and optimised dimensional fact tables and aggregated views in PostgreSQL 16, supporting analytical queries across 14 years of historical data with a BI-ready data model.','Built dbt SQL transformation models with version-controlled migrations, automated data quality tests and lineage documentation.','Implemented Apache Airflow orchestration with dependency management, retry logic and failure alerting for reliable, self-healing pipeline runs.','Documented architecture decisions, pipeline design and best practices to support knowledge sharing across the analytics stack.'],
-s:['PostgreSQL 16','dbt','Apache Airflow','SQL','Python'],link:'https://github.com/bhanumad/araap-data-pipeline'},
+araap:{tag:'Data engineering · Microsoft Fabric · 2026 · Design reviewed with a mentor',t:'ARAAP: Accident Risk Analytics Platform',
+facts:['189,384 crash records','6 medallion layers','1 config file drives it all','Severity model AUC 0.69'],
+b:["Turns Victoria's open road-crash export (flat, loosely related CSVs with missing keys and inconsistent codes) into a governed dimensional star schema, a severity-prediction model and a cross-filtered Power BI dashboard.",
+"Metadata-driven: one metadata.json describes each entity, and a generic PySpark engine runs every layer, so adding a source table is a config change, not new code.",
+"Gold-layer star schema with salted sha2 surrogate keys and an Unknown member (key -1), so bad or missing foreign keys no longer drop records silently. Unknown counts surface on the dashboard.",
+"Incremental loads with a watermark column and Delta MERGE, plus a run-level audit table (rows in, rows out, status, duration, batch_id).",
+"Spark MLlib gradient-boosted trees predict serious/fatal crashes from the cleansed layer: AUC 0.69, F1 0.65, with outcome columns excluded to avoid leakage.",
+"In progress: rebuilding on my own Azure tenant with Key Vault, an Entra service principal, GitHub Actions CI and Fabric deployment pipelines (dev / test / prod)."],
+s:['Microsoft Fabric','PySpark','Delta Lake','Spark MLlib','Power BI','GitHub Actions','Azure Key Vault'],link:'https://github.com/bhanumad/araap-data-pipeline',page:'araap.html',dash:'dashboard.html'},
 voice:{tag:'Industry partner · Heya AI × RMIT · 2026 · COSC2667/2777',t:'Voice AI Analytics Platform',role:'Data Engineer + Full-Stack Developer',
 facts:['792 real calls','139,663 word records','9-table schema','371 embedded docs','41% avg silence ratio','2 AU clients'],
 b:['Engineered a GPU-accelerated audio processing pipeline (CUDA/PyTorch + pyannote.audio) processing 792 real call recordings from two Australian businesses, extracting 8 acoustic features per turn and ingesting 139,663 word-level timing records into a production PostgreSQL database with a 9-table relational schema.',
 'Built a LangChain RAG agent with dual-path query routing (SQL aggregation for statistical questions, Chroma vector search for qualitative ones) across 371 embedded documents, enabling natural-language analytics for non-technical business users. It surfaced a 41% average silence ratio as a key client insight.',
 'Developed a FastAPI backend with 5 REST endpoints, multi-tenant data isolation via header authentication, and a live Chart.js dashboard with 8 visualisation components including KPI cards, an engagement gauge and talk-time splits.'],
-s:['Python','FastAPI','PostgreSQL','SQLAlchemy','LangChain','RAG','Chroma','pyannote.audio','librosa','CUDA/PyTorch','Chart.js','Groq (Llama 3.1)'],
-link:'https://github.com/bhanumad/voice-ai-analytics-platform-heya'},
+s:['Python','FastAPI','PostgreSQL','SQLAlchemy','LangChain','RAG','Chroma','pyannote.audio','librosa','CUDA/PyTorch','Chart.js','Groq (Llama 3.1)'],link:'https://github.com/bhanumad/voice-ai-analytics-platform-heya'},
 aws:{tag:'Solo · Cloud Computing · RMIT COSC2626 · 2026',t:'AWS Music Subscription Platform: three-architecture deployment',
 facts:['3 architectures','8 evaluation factors','4 edge cases fixed','GSI + LSI'],
 b:['Designed and benchmarked three independent AWS backend architectures (EC2, ECS Fargate, Lambda) across 8 evaluation factors including scalability, cost, cold start and REST compliance, and delivered a written recommendation for Lambda as the optimal production solution.',
@@ -391,7 +395,7 @@ s:['Weka','Neural Networks (MLP)','Random Forest','AdaBoost','K-Means','Apriori'
 const $=s=>document.querySelector(s), m=$('#modal');
 function open(k){const p=P[k];$('#mtag').textContent=p.tag;$('#mt').textContent=p.t;
  $('#mb').innerHTML=(p.role?`<p style="font-family:var(--mono);font-size:13px;color:var(--ink2);margin-bottom:16px">${p.role}</p>`:'')+
- `<div class="facts">${p.facts.map(f=>`<b>${f}</b>`).join('')}</div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="stack">${p.s.map(x=>`<span>${x}</span>`).join('')}</div>`+(p.link?`<a class="gh" href="${p.link}" target="_blank" rel="noopener">View on GitHub ↗</a>`:'');
+ `<div class="facts">${p.facts.map(f=>`<b>${f}</b>`).join('')}</div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="stack">${p.s.map(x=>`<span>${x}</span>`).join('')}</div>`+(p.page?`<a class="gh" style="background:var(--violet);margin-right:10px" href="${p.page}">Read the full case study →</a>`:'')+(p.dash?`<a class="gh" style="background:var(--coral);margin-right:10px" href="${p.dash}">See the dashboard →</a>`:'')+(p.link?`<a class="gh" href="${p.link}" target="_blank" rel="noopener">View on GitHub ↗</a>`:'');
  m.classList.add('open');document.body.style.overflow='hidden';$('#mx').focus();}
 function close(){m.classList.remove('open');document.body.style.overflow=''}
 document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>open(c.dataset.p)));
@@ -400,11 +404,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
 // process stepper (stages taken from the Voice AI project)
 const S=[
-{n:'Land',t:'Raw data lands untouched',d:'189,385 Victorian road crash records enter a raw landing zone first, the first of three zones in the pipeline\'s trust model.',e:['189,385 records','Raw landing zone']},
-{n:'Clean',t:'Staging cleans it up',d:'Records move into cleaned staging, where they are validated before anything downstream depends on them.',e:['Cleaned staging','Data validation']},
-{n:'Model',t:'Facts built for analysis',d:'Dimensional fact tables and aggregated views in PostgreSQL 16 support analytical queries across 14 years of history.',e:['PostgreSQL 16','Dimensional fact tables','14 years of data']},
-{n:'Transform',t:'dbt makes it testable',d:'dbt SQL models bring version-controlled migrations, automated data quality tests and lineage documentation.',e:['dbt models','Automated tests','Lineage docs']},
-{n:'Orchestrate',t:'Airflow keeps it running',d:'Apache Airflow handles dependencies, retries and failure alerting, so runs recover without hand-holding.',e:['Apache Airflow','Retry logic','Failure alerting']}];
+{n:'Bronze',t:'Raw ingest, as-is',d:"Records come straight from the data.vic CKAN API into Bronze exactly as published: flat, loosely related CSVs with missing keys and inconsistent codes.",e:['data.vic CKAN API','Stored as-is']},
+{n:'Silver',t:'Typed and conformed',d:'Columns are typed, records de-duplicated and names conformed, so every later layer starts from a consistent base.',e:['Typed columns','De-duplicated','Conformed columns']},
+{n:'Cleansed',t:'Business rules applied',d:'Business rules are applied here. This layer is also the ML feature source, so the model uses real business values rather than BI surrogate keys.',e:['Business rules','ML feature source']},
+{n:'Gold',t:'A star schema',d:'A dimensional star schema with one fact row per accident. Dimensions use salted sha2 surrogate keys and an Unknown member (key -1), so no record is silently dropped.',e:['Fact + dimensions','Salted sha2 keys','Unknown member = -1']},
+{n:'Marts + ML',t:'Aggregates and a severity model',d:'Aggregated marts, plus a Spark MLlib gradient-boosted tree model predicting serious/fatal vs not: AUC 0.69, F1 0.65 on held-out data.',e:['Spark MLlib GBT','AUC 0.69 · F1 0.65']},
+{n:'BI',t:'A dashboard people can use',d:'A four-page, cross-filtered Power BI dashboard, with Unknown-member counts surfaced so data-quality problems are visible, not hidden.',e:['Power BI','4 pages','Cross-filtered']}];
 const st=$('#steps'),sg=$('#stage');
 function show(i){st.querySelectorAll('.step').forEach((b,j)=>b.classList.toggle('on',i===j));
  const s=S[i];sg.innerHTML=`<div><h3>${i+1}. ${s.t}</h3><p>${s.d}</p></div><div class="ev">${s.e.map(x=>'→ '+x).join('<br>')}</div>`;}
