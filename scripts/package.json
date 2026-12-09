@@ -1,0 +1,9 @@
+{
+  "name": "araap-export",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "mssql": "11.0.1",
+    "@azure/identity": "4.5.0"
+  }
+}
