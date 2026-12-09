@@ -1,19 +1,26 @@
 // ARAAP data pump — runs in GitHub Actions. Reads the Fabric gold layer via a
 // service principal and writes a compact data/crashes.json the dashboard loads.
 import sql from 'mssql';
-import { ClientSecretCredential } from '@azure/identity';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
 const { AZ_TENANT_ID, AZ_CLIENT_ID, AZ_CLIENT_SECRET, SQL_SERVER, SQL_DB } = process.env;
 
-const token = (await new ClientSecretCredential(AZ_TENANT_ID, AZ_CLIENT_ID, AZ_CLIENT_SECRET)
-  .getToken('https://database.windows.net/.default')).token;
-
 const pool = await new sql.ConnectionPool({
-  server: SQL_SERVER, port: 1433, database: SQL_DB,
-  options: { encrypt: true, trustServerCertificate: false, enableArithAbort: true },
-  authentication: { type: 'azure-active-directory-access-token', options: { token } },
-  connectionTimeout: 30000, requestTimeout: 300000
+  server: SQL_SERVER,
+  port: 1433,
+  database: SQL_DB,
+  options: {
+    encrypt: true,
+    trustServerCertificate: false,
+    enableArithAbort: true,
+    cryptoCredentialsDetails: { minVersion: 'TLSv1.2' }
+  },
+  authentication: {
+    type: 'azure-active-directory-service-principal-secret',
+    options: { clientId: AZ_CLIENT_ID, clientSecret: AZ_CLIENT_SECRET, tenantId: AZ_TENANT_ID }
+  },
+  connectionTimeout: 30000,
+  requestTimeout: 300000
 }).connect();
 
 const q = `
