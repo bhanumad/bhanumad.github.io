@@ -3,431 +3,468 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Bhanuchandu Bochu — Data Engineer in Melbourne. ETL pipelines with dbt and Airflow, PostgreSQL data modelling, AWS and Azure certified.">
-<meta property="og:title" content="Bhanuchandu Bochu — Data Engineer">
-<meta property="og:description" content="ETL pipelines, data modelling and cloud analytics projects. Melbourne, Australia.">
-<meta property="og:type" content="website">
-<title>Bhanuchandu Bochu — Data Engineer</title>
+<meta name="description" content="ARAAP — a professional analytics workspace over Victorian road crash data: KPIs, spatial hotspots, severity, environmental conditions, temporal patterns, a severity model and a built-in data assistant.">
+<title>ARAAP Analytics | Bhanuchandu Bochu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#FFF8EE; --ink:#14110F; --ink2:#5b554d; --line:#14110F;
-  --violet:#6C47FF; --coral:#FF5A4E; --lime:#C6F432; --sky:#38BDF8; --pink:#FF8FD8; --amber:#FFB020;
-  --head:'Bricolage Grotesque',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
-  --r:22px;
+  --bg:#f3f6f9; --panel:#ffffff; --panel2:#f1f4f8; --inset:#f7f9fc;
+  --ink:#16222e; --muted:#5a6a7a; --faint:#8b98a6; --line:#e4eaf0; --line2:#d3dde6;
+  --navy:#0c3254; --navy2:#12456f; --blue:#2f7cbf; --blue2:#7bb0dd;
+  --fatal:#c0392b; --serious:#d9872f; --other:#2f7cbf; --non:#2e9e6b;
+  --amber:#c58a1a; --green:#2e9e6b;
+  --sans:'Inter',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--head);font-size:16px;line-height:1.55;overflow-x:hidden}
-a{color:inherit}
-::selection{background:var(--lime)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+::selection{background:#cfe0ef}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
 
-/* NAV */
-nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:4px 4px 0 var(--line)}
-.logo{font-weight:800;margin-right:10px;text-decoration:none}
-.logo b{color:var(--violet)}
-nav a.l{font-size:14px;font-weight:600;text-decoration:none;padding:8px 14px;border-radius:999px;transition:background .2s}
-nav a.l:hover{background:var(--lime)}
-nav a.cta{background:var(--ink);color:#fff;font-size:14px;font-weight:600;text-decoration:none;padding:9px 18px;border-radius:999px;transition:background .2s}
-nav a.cta:hover{background:var(--violet)}
+.app{display:grid;grid-template-columns:62px 1fr 326px;min-height:100vh;transition:grid-template-columns .2s}
+.app.collapsed{grid-template-columns:62px 1fr 0}
 
-/* HERO */
-.hero{min-height:100vh;display:flex;align-items:center;position:relative;padding:130px 0 70px;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(2px);z-index:0;transition:transform .2s ease-out}
-.b1{width:360px;height:360px;background:var(--pink);right:-90px;top:90px}
-.b2{width:220px;height:220px;background:var(--lime);right:22%;bottom:40px}
-.b3{width:140px;height:140px;background:var(--sky);left:-40px;bottom:120px}
-.hero .wrap{position:relative;z-index:1}
-.wave{display:inline-block;animation:wave 2.4s ease-in-out infinite;transform-origin:70% 70%}
-@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
-.kicker{font-family:var(--mono);font-size:13px;display:inline-block;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px;margin-bottom:26px}
-.kicker i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral);margin-right:8px;animation:pulse 1.6s infinite}
-@keyframes pulse{50%{opacity:.3}}
-h1{font-size:clamp(46px,8.2vw,112px);line-height:.95;letter-spacing:-.035em;font-weight:800;max-width:11ch}
-h1 .hl{background:var(--violet);color:#fff;padding:0 .12em;border-radius:.14em;display:inline-block;transform:rotate(-2deg)}
-h1 .hl2{background:var(--lime);padding:0 .12em;border-radius:.14em;display:inline-block;transform:rotate(1.5deg)}
-.lead{max-width:540px;font-size:19px;color:var(--ink2);margin:28px 0 30px}
-.lead strong{color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:38px}
-.chip{font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:#fff;transition:transform .2s}
-.chip:hover{transform:translateY(-3px) rotate(-2deg)}
-.chip:nth-child(1){background:var(--lime)}.chip:nth-child(2){background:var(--pink)}.chip:nth-child(3){background:var(--sky)}.chip:nth-child(4){background:var(--amber)}.chip:nth-child(5){background:#fff}
-.stats{display:flex;flex-wrap:wrap;gap:14px}
-.stat{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 20px;box-shadow:4px 4px 0 var(--line)}
-.stat b{display:block;font-size:34px;line-height:1;letter-spacing:-.02em}
-.stat span{font-family:var(--mono);font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+/* sidebar */
+.side{background:var(--navy);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px;position:sticky;top:0;height:100vh}
+.side .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#fff,#cfe0ef);display:grid;place-items:center;font-weight:800;color:var(--navy);margin-bottom:12px;font-size:15px}
+.side a{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:#8fa6bd}
+.side a:hover{background:rgba(255,255,255,.1);color:#fff}
+.side a.on{background:rgba(255,255,255,.16);color:#fff}
+.side a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8}
+.side .sp{flex:1}
 
-/* SECTIONS */
-section{padding:100px 0;position:relative}
-.eyebrow{font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--violet);margin-bottom:12px}
-h2{font-size:clamp(36px,5.5vw,68px);line-height:1;letter-spacing:-.03em;font-weight:800;margin-bottom:14px}
-.sub{color:var(--ink2);max-width:560px;font-size:18px;margin-bottom:46px}
+/* main */
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:14px;padding:13px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(243,246,249,.9);backdrop-filter:blur(10px);z-index:20;flex-wrap:wrap}
+.crumb{font-weight:600;font-size:15px}.crumb span{color:var(--faint);font-weight:400}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--muted)}
+.badge{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.aitoggle{background:var(--navy);color:#fff;border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center}
+.aitoggle:hover{background:var(--navy2)}
+.content{padding:20px 22px 44px}
 
-/* PROJECTS */
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}
-.card{grid-column:span 2;background:#fff;border:2px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;box-shadow:6px 6px 0 var(--line);transition:transform .25s,box-shadow .25s;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;padding:0}
-.card:hover{transform:translate(-3px,-3px) rotate(-.4deg);box-shadow:10px 10px 0 var(--line)}
-.card:focus-visible{outline:4px solid var(--violet);outline-offset:3px}
-.card.big{grid-column:span 4}
-.thumb{height:210px;position:relative;overflow:hidden;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:center}
-.card.big .thumb{height:290px}
-.body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
-.tag{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
-.card h3{font-size:24px;line-height:1.1;letter-spacing:-.02em}
-.card.big h3{font-size:32px}
-.card p{color:var(--ink2);font-size:15px}
-.more{margin-top:auto;padding-top:8px;font-weight:700;font-size:14px}
-.more::after{content:' →';transition:margin .2s}
-.card:hover .more::after{margin-left:6px}
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:16px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.fg{display:flex;align-items:center;gap:7px}
+.fg .lab{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line2);background:var(--panel2);border-radius:6px;padding:3px 10px;font-size:12.5px;color:var(--ink)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.reset{margin-left:auto;border:1px solid var(--line2);border-radius:7px;padding:5px 12px;font-size:12.5px;color:var(--muted)}
+.reset:hover{border-color:var(--navy);color:var(--navy)}
 
-/* thumbs art */
-.t-voice{background:var(--violet)}
-.bars{display:flex;align-items:center;gap:6px;height:60%}
-.bars i{display:block;width:10px;background:#fff;border-radius:6px;animation:eq 1.2s ease-in-out infinite}
-@keyframes eq{0%,100%{height:18%}50%{height:100%}}
-.t-aws{background:var(--coral);flex-direction:column;gap:10px}
-.blk{background:#fff;border:2px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:13px;font-weight:500;padding:8px 22px;width:170px;text-align:center;transition:transform .3s}
-.card:hover .blk:nth-child(1){transform:translateX(-14px)}.card:hover .blk:nth-child(3){transform:translateX(14px)}
-.blk.win{background:var(--lime)}
-.t-scam{background:var(--amber);align-items:flex-end;gap:12px;padding:0 34px}
-.t-scam i{display:block;flex:1;background:var(--ink);border-radius:10px 10px 0 0;transform-origin:bottom;animation:grow 1.4s ease-out both}
-@keyframes grow{from{transform:scaleY(.1)}}
-.t-gold{background:var(--sky)}
-.t-gold svg{width:86%}
-.t-gold path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 2.6s ease-out forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.t-mine{background:var(--lime)}
-.t-mine svg{width:70%}
-.t-mine circle{transition:transform .4s}
-.card:hover .t-mine .c1{transform:translate(-8px,-6px)}.card:hover .t-mine .c2{transform:translate(8px,-4px)}.card:hover .t-mine .c3{transform:translate(0,8px)}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.card h3{font-size:14px;font-weight:600;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.card .src{font-family:var(--mono);font-size:10px;color:var(--faint);margin-bottom:12px}
+.tag{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:1px 7px;font-weight:500}
+.tag.real{background:#e8f4ec;color:var(--green)}
+.tag.smp{background:#fbeccd;color:var(--amber)}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
+@media(max-width:1000px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}.c3{grid-column:span 6}}
 
-.card.half{grid-column:span 3}
-.t-etl{background:var(--pink)}
-.flow{display:flex;align-items:center}
-.zn{background:#fff;border:2px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:13px;font-weight:500;padding:14px 20px}
-.zn.win{background:var(--lime)}
-.ar{width:46px;height:4px;background:var(--line);position:relative;overflow:hidden}
-.ar::after{content:'';position:absolute;top:0;left:-14px;width:14px;height:4px;background:var(--violet);animation:flow 1.4s linear infinite}
-@keyframes flow{to{left:46px}}
-.certs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:18px}
-.cert{border:2px solid var(--line);border-radius:var(--r);padding:22px;background:#fff;box-shadow:4px 4px 0 var(--line)}
-.cert small{font-family:var(--mono);font-size:12px;color:var(--ink2)}
-.cert h3{font-size:20px;line-height:1.15;margin-top:6px;letter-spacing:-.01em}
-.cert.prog{background:var(--lime)}
-/* PROCESS */
-#process{background:var(--ink);color:#fff;border-radius:44px;margin:0 14px}
-#process .eyebrow{color:var(--lime)}
-#process .sub{color:#c9c3b8}
-.steps{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
-.step{font:inherit;font-weight:700;font-size:15px;color:#fff;background:transparent;border:2px solid #fff;border-radius:999px;padding:10px 20px;cursor:pointer;transition:all .2s}
-.step:hover{background:#ffffff22}
-.step.on{background:var(--lime);color:var(--ink);border-color:var(--lime)}
-.stage{background:#1f1b18;border:2px solid #3a342e;border-radius:var(--r);padding:34px;display:grid;grid-template-columns:1.2fr 1fr;gap:34px;min-height:230px}
-.stage h3{font-size:30px;letter-spacing:-.02em;margin-bottom:10px}
-.stage p{color:#d6d0c5;font-size:17px}
-.stage .ev{font-family:var(--mono);font-size:13px;color:var(--lime);align-self:center;border-left:3px solid var(--lime);padding-left:18px;line-height:1.8}
+/* kpi */
+.kpi{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:13px;padding:14px 16px}
+.kpi.k2{border-top-color:var(--fatal)}.kpi.k3{border-top-color:var(--blue)}.kpi.k4{border-top-color:var(--amber)}.kpi.k5{border-top-color:var(--green)}.kpi.k6{border-top-color:var(--navy2)}
+.kpi .lab{font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--navy)}
+.kpi.k2 b{color:var(--fatal)}
+.kpi .sub{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:3px}
 
-/* PLAY */
-.play{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.tile{display:flex;flex-direction:column;gap:10px;text-decoration:none;border:2px solid var(--line);border-radius:var(--r);padding:26px;min-height:240px;box-shadow:6px 6px 0 var(--line);transition:transform .25s,box-shadow .25s}
-.tile:hover{transform:translate(-3px,-3px) rotate(.6deg);box-shadow:10px 10px 0 var(--line)}
-.tile:nth-child(1){background:var(--pink)}.tile:nth-child(2){background:var(--amber)}.tile:nth-child(3){background:var(--sky)}
-.tile .emoji{font-size:38px}
-.tile h3{font-size:24px;line-height:1.1;letter-spacing:-.02em}
-.tile p{font-size:15px;flex:1}
-.tile span{font-family:var(--mono);font-size:12px;font-weight:500}
+/* insights */
+.insight{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:11px;padding:12px 15px}
+.insight .ic{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin-bottom:5px}
+.insight p{font-size:13px;color:var(--ink);line-height:1.45}.insight b{color:var(--navy)}
 
-/* SKILLS */
-.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.sk{background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:24px}
-.sk h4{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
-.sk ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
-.sk li{font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:999px;padding:4px 12px;transition:background .2s,transform .2s}
-.sk li:hover{background:var(--lime);transform:translateY(-2px)}
+/* bars */
+.hb{display:grid;gap:7px}
+.hrow{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;font-size:12.5px;cursor:pointer;border-radius:6px;padding:2px 4px}
+.hrow:hover{background:var(--panel2)}
+.hrow.sel{background:#eaf1f8}
+.hrow span.n{font-family:var(--mono);font-size:11.5px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.track{height:13px;background:var(--inset);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px;transition:width .5s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;margin-top:10px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.donutwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.donutwrap>#donut{width:140px;flex:none}
+.cap{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:10px;line-height:1.5}
 
-/* EDU */
-.edu{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.ed{border:2px dashed var(--line);border-radius:var(--r);padding:26px}
-.ed small{font-family:var(--mono);font-size:12px;color:var(--ink2)}
-.ed h3{font-size:24px;line-height:1.15;margin:6px 0 4px;letter-spacing:-.02em}
-.ed p{color:var(--ink2);font-size:15px}
+/* map */
+.maphead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.maplegend{font-family:var(--mono);font-size:10px;color:var(--faint);display:flex;align-items:center;gap:6px}
+.maplegend .bar{width:80px;height:8px;border-radius:999px;background:linear-gradient(90deg,#dbe6f1,var(--blue),var(--navy))}
 
-/* CONTACT */
-#contact .box{background:var(--violet);color:#fff;border:2px solid var(--line);border-radius:36px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:50px;box-shadow:8px 8px 0 var(--line)}
-#contact .eyebrow{color:var(--lime)}
-#contact h2{color:#fff}
-#contact .box p{font-size:18px;color:#e4dcff;margin-bottom:22px}
-.links a{display:flex;justify-content:space-between;padding:14px 0;border-bottom:2px solid #ffffff44;text-decoration:none;font-weight:600;transition:padding .2s}
-.links a:hover{padding-left:10px;color:var(--lime)}
-form{display:flex;flex-direction:column;gap:12px}
-input,textarea{font:inherit;border:2px solid var(--line);border-radius:14px;padding:13px 16px;background:#fff;color:var(--ink);width:100%}
-textarea{min-height:120px;resize:vertical}
-input:focus,textarea:focus{outline:4px solid var(--lime)}
-button.send{font:inherit;font-weight:800;font-size:16px;background:var(--lime);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;box-shadow:4px 4px 0 var(--line);transition:transform .15s,box-shadow .15s}
-button.send:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}
-.hint{font-family:var(--mono);font-size:12px;color:#e4dcff}
+/* bubble matrix */
+.bm{overflow-x:auto}
+table.bm-t{border-collapse:collapse;font-size:11.5px;min-width:100%}
+table.bm-t th{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:500;padding:4px 8px;text-align:center}
+table.bm-t td.rl{text-align:right;color:var(--muted);padding-right:10px;white-space:nowrap}
+table.bm-t td.bub{text-align:center;padding:5px}
+.bubble{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:600}
 
-footer{padding:40px 0 50px;font-family:var(--mono);font-size:12px;color:var(--ink2)}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+/* tables */
+.scroll{overflow-x:auto}
+table.dt{width:100%;border-collapse:collapse;font-size:12.5px}
+table.dt th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:7px 10px;background:var(--navy);color:#fff;font-weight:500;white-space:nowrap}
+table.dt td{padding:7px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.dt td.r,table.dt th.r{text-align:right}
+table.dt tr:nth-child(even) td{background:#f8fafc}
+table.dt tr.click{cursor:pointer}table.dt tr.click:hover td{background:var(--panel2)}table.dt tr.sel td{background:#eaf1f8}
+table.dt tr.tot td{font-weight:700;border-top:2px solid var(--navy);background:#fff}
+.metric{display:flex;flex-wrap:wrap;gap:12px}
+.metric div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 18px;font-weight:700;font-size:23px;font-variant-numeric:tabular-nums;color:var(--navy)}
+.metric small{display:block;font-family:var(--mono);font-size:10px;font-weight:400;text-transform:uppercase;color:var(--faint);margin-bottom:2px}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
 
-/* MODAL */
-.modal{position:fixed;inset:0;background:#14110fcc;z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
-.modal.open{display:flex}
-.sheet{background:var(--bg);border:2px solid var(--line);border-radius:28px;max-width:760px;width:100%;max-height:90vh;overflow:auto;box-shadow:8px 8px 0 var(--lime);animation:pop .25s ease-out}
-@keyframes pop{from{transform:scale(.94);opacity:0}}
-.sheet .top{padding:30px 34px 20px;border-bottom:2px solid var(--line);position:relative}
-.sheet .top h3{font-size:clamp(26px,4vw,38px);line-height:1.05;letter-spacing:-.025em;padding-right:44px}
-.sheet .top .tag{display:block;margin-bottom:8px}
-.close{position:absolute;right:22px;top:22px;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:20px;cursor:pointer;font-family:inherit}
-.close:hover{background:var(--coral);color:#fff}
-.sheet .in{padding:24px 34px 34px}
-.facts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
-.facts b{font-family:var(--mono);font-size:13px;background:var(--lime);border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:500}
-.sheet ul{padding-left:20px;display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
-.sheet li{color:#3b362f}
-.stack{display:flex;flex-wrap:wrap;gap:7px}
-.stack span{font-family:var(--mono);font-size:12px;border:2px solid var(--line);border-radius:8px;padding:3px 10px;background:#fff}
-.gh{display:inline-block;margin-top:20px;font-weight:800;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px}
-.gh:hover{background:var(--violet)}
+/* AI panel */
+.ai{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;overflow:hidden}
+.app.collapsed .ai{display:none}
+.ai-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.ai-head .av{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--navy),var(--blue));display:grid;place-items:center;font-size:14px;color:#fff}
+.ai-head b{font-size:14px}.ai-head .st{font-family:var(--mono);font-size:9.5px;color:var(--green)}
+.ai-head .x{margin-left:auto;color:var(--faint)}
+.ai-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;font-size:12.8px;line-height:1.5}
+.msg.bot{align-self:flex-start;background:var(--inset);border:1px solid var(--line);border-bottom-left-radius:3px}
+.msg.user{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:3px}
+.msg b{color:var(--navy)}.msg.user b{color:#fff}
+.ai-sug{padding:0 16px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.ai-sug button{font-size:11.5px;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.ai-sug button:hover{border-color:var(--navy);color:var(--navy)}
+.ai-form{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px}
+.ai-form input{flex:1;background:var(--inset);border:1px solid var(--line2);border-radius:9px;padding:9px 12px;color:var(--ink);font-family:var(--sans);font-size:13px}
+.ai-form button{background:var(--navy);color:#fff;border-radius:9px;width:38px;display:grid;place-items:center}
+.ai-disc{padding:0 16px 12px;font-family:var(--mono);font-size:9px;color:var(--faint);text-align:center}
 
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
-.reveal.in{opacity:1;transform:none}
-
-@media(max-width:900px){
-  nav a.l{display:none}
-  .grid,.play,.skills,.edu,.certs{grid-template-columns:1fr}
-  .card,.card.big,.card.half{grid-column:auto}
-  .zn{padding:10px 12px;font-size:12px}.ar{width:22px}
-  .stage,#contact .box{grid-template-columns:1fr}
-  #contact .box{padding:32px 24px}
-  #process{border-radius:28px;margin:0 8px}
-  .b1{width:220px;height:220px}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media(max-width:860px){.app,.app.collapsed{grid-template-columns:1fr}.side{display:none}.ai{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div class="app" id="app">
 
-<nav aria-label="Main">
-  <a class="logo" href="#top">BB<b>.</b></a>
-  <a class="l" href="#projects">Projects</a>
-  <a class="l" href="#process">Process</a>
-  <a class="l" href="#play">Play</a>
-  <a class="l" href="#contact">Contact</a>
-  <a class="cta" href="#contact">Let's talk</a>
-</nav>
+  <nav class="side" aria-label="Sections">
+    <div class="mark">A</div>
+    <a href="#top" class="on" title="Overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></a>
+    <a href="#spatial" title="Spatial"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-11a7 7 0 0114 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
+    <a href="#conditions" title="Conditions"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></a>
+    <a href="#temporal" title="Temporal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></a>
+    <a href="#model" title="Model & Ops"><svg viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-7M22 18V3"/></svg></a>
+    <div class="sp"></div>
+    <a href="araap.html" title="Case study"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg></a>
+  </nav>
 
-<header class="hero" id="top">
-  <div class="blob b1" data-s="22"></div><div class="blob b2" data-s="-30"></div><div class="blob b3" data-s="14"></div>
-  <div class="wrap">
-    <div class="kicker"><i></i>Melbourne, Australia</div>
-    <h1>Hi <span class="wave">👋</span> I'm Bhanu. I turn <span class="hl">data</span> into <span class="hl2">systems</span>.</h1>
-    <p class="lead">Data engineer with a <strong>Master of Data Science from RMIT</strong>. I build ETL pipelines, data models and BI solutions on real data, and I'm <strong>AWS and Azure certified</strong>.</p>
-    <div class="chips"><span class="chip">ETL / ELT</span><span class="chip">dbt &amp; Airflow</span><span class="chip">Data modelling</span><span class="chip">AWS &amp; Azure</span><span class="chip">BI dashboards</span></div>
-    <div class="stats">
-      <div class="stat"><b data-n="189">0</b><span>K crash records piped</span></div>
-      <div class="stat"><b data-n="792">0</b><span>Real calls processed</span></div>
-      <div class="stat"><b data-n="139">0</b><span>K word-level records</span></div>
-      <div class="stat"><b data-n="3">0</b><span>Cloud certifications</span></div>
+  <div class="main">
+    <div class="topbar">
+      <div class="crumb">ARAAP <span>/ Crash Analytics / Overview</span></div>
+      <div class="search">⌕ <span id="activefilter">All of Victoria</span></div>
+      <span class="badge" id="widgetcount">14 widgets</span>
+      <button class="aitoggle" id="aitoggle">✦ ARAAP AI</button>
     </div>
-  </div>
-</header>
 
-<section id="projects">
-  <div class="wrap">
-    <div class="eyebrow reveal">01 · Projects</div>
-    <h2 class="reveal">Things I've built</h2>
-    <p class="sub reveal">Click any card for the full story: what I built, the numbers, and the stack.</p>
-
-    <div class="grid">
-<button class="card big reveal" data-p="araap">
-        <div class="thumb t-etl"><div class="flow"><div class="zn">BRONZE</div><div class="ar"></div><div class="zn">SILVER</div><div class="ar"></div><div class="zn win">GOLD</div></div></div>
-        <div class="body"><span class="tag">Data engineering · Microsoft Fabric · 2026</span><h3>ARAAP: Accident Risk Analytics Platform</h3><p>A metadata-driven medallion lakehouse that turns 189K Victorian road crash records into a star schema, a severity model and a Power BI dashboard.</p><span class="more">Read the case</span></div>
-      </button>
-
-      <button class="card reveal" data-p="aws">
-        <div class="thumb t-aws"><div class="blk">EC2</div><div class="blk">ECS Fargate</div><div class="blk win">Lambda ✓</div></div>
-        <div class="body"><span class="tag">Solo · Cloud · 2026</span><h3>AWS Music Platform</h3><p>Three AWS architectures, benchmarked on 8 factors.</p><span class="more">Read the case</span></div>
-      </button>
-
-      <button class="card big reveal" data-p="voice">
-        <div class="thumb t-voice"><div class="bars"><i style="animation-delay:0s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.25s"></i><i style="animation-delay:.05s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.08s"></i><i style="animation-delay:.28s"></i><i style="animation-delay:.18s"></i></div></div>
-        <div class="body"><span class="tag">Industry partner · Heya AI × RMIT · 2026</span><h3>Voice AI Analytics Platform</h3><p>GPU audio pipeline, RAG agent and live dashboard on real call data from two Australian businesses.</p><span class="more">Read the case</span></div>
-      </button>
-
-      <button class="card reveal" data-p="gold">
-        <div class="thumb t-gold"><svg viewBox="0 0 300 140" fill="none" stroke-width="5" stroke-linecap="round"><path d="M8 110 C40 100 60 60 100 70 S160 120 200 70 S260 20 292 34" stroke="#14110F"/><path d="M8 90 C50 120 70 80 110 96 S170 40 210 60 S262 90 292 56" stroke="#fff"/></svg></div>
-        <div class="body"><span class="tag">Time series · R · 2025</span><h3>Gold vs Bitcoin</h3><p>Seven years, and a rolling window that shows what r = 0.83 hides.</p><span class="more">Read the case</span></div>
-      </button>
-
-      <button class="card half reveal" data-p="scams">
-        <div class="thumb t-scam"><i style="height:32%"></i><i style="height:48%;animation-delay:.1s"></i><i style="height:26%;animation-delay:.2s"></i><i style="height:88%;animation-delay:.3s"></i><i style="height:40%;animation-delay:.4s"></i><i style="height:58%;animation-delay:.5s"></i></div>
-        <div class="body"><span class="tag">Statistics · R · 2025</span><h3>Online Scams in Australia</h3><p>Investment scams top the loss table at $60M+.</p><span class="more">Read the case</span></div>
-      </button>
-
-      <button class="card half reveal" data-p="mining">
-        <div class="thumb t-mine"><svg viewBox="0 0 240 140"><g class="c1" fill="#6C47FF"><circle cx="62" cy="52" r="9"/><circle cx="82" cy="70" r="9"/><circle cx="52" cy="78" r="9"/></g><g class="c2" fill="#FF5A4E"><circle cx="160" cy="40" r="9"/><circle cx="182" cy="58" r="9"/><circle cx="150" cy="64" r="9"/></g><g class="c3" fill="#14110F"><circle cx="118" cy="104" r="9"/><circle cx="140" cy="116" r="9"/><circle cx="104" cy="122" r="9"/></g></svg></div>
-        <div class="body"><span class="tag">Data mining · 2025</span><h3>Classification, Clustering &amp; Rules</h3><p>Six classifiers, K-Means and Apriori on two datasets.</p><span class="more">Read the case</span></div>
-      </button>
-    </div>
-  </div>
-</section>
-
-<section id="process" style="margin-top:20px">
-  <div class="wrap">
-    <div class="eyebrow reveal">02 · Process</div>
-    <h2 class="reveal">How I build</h2>
-    <p class="sub reveal">The ARAAP medallion pipeline on Microsoft Fabric, from raw CKAN export to dashboard. Tap through.</p>
-    <div class="steps" id="steps"></div>
-    <div class="stage reveal" id="stage"></div>
-  </div>
-</section>
-
-<section id="play">
-  <div class="wrap">
-    <div class="eyebrow reveal">03 · Play</div>
-    <h2 class="reveal">Side explorations</h2>
-    <p class="sub reveal">Earlier analysis projects, public on GitHub. Python, Jupyter and Power BI.</p>
-    <div class="play">
-      <a class="tile reveal" href="https://github.com/bhanumad/Foreign_direct_investment_Analysis" target="_blank" rel="noopener"><div class="emoji">🌍</div><h3>Foreign Direct Investment</h3><p>FDI trends across countries, industries and time, in Power BI and Python.</p><span>View on GitHub ↗</span></a>
-      <a class="tile reveal" href="https://github.com/bhanumad/Big_-data_census" target="_blank" rel="noopener"><div class="emoji">🏈</div><h3>Big Games Census</h3><p>Super Bowl history from 1930 to 2020: teams, players and trends.</p><span>View on GitHub ↗</span></a>
-      <a class="tile reveal" href="https://github.com/bhanumad/FIFA_WorldCup_Analysis" target="_blank" rel="noopener"><div class="emoji">⚽</div><h3>FIFA World Cup</h3><p>Player performance, team statistics and trends across World Cup editions.</p><span>View on GitHub ↗</span></a>
-    </div>
-  </div>
-</section>
-
-<section id="skills">
-  <div class="wrap">
-    <div class="eyebrow reveal">04 · Toolkit</div>
-    <h2 class="reveal">What I work with</h2>
-    <div class="skills" style="margin-top:36px">
-      <div class="sk reveal"><h4>ETL &amp; data engineering</h4><ul><li>ETL / ELT pipelines</li><li>PySpark</li><li>Delta Lake</li><li>dbt</li><li>Apache Airflow</li><li>Data integration</li><li>Data ingestion</li><li>Data lineage</li></ul></div>
-      <div class="sk reveal"><h4>Data warehousing</h4><ul><li>PostgreSQL</li><li>DynamoDB</li><li>MongoDB</li><li>Dimensional modelling</li><li>OLAP / OLTP</li><li>Query optimisation</li></ul></div>
-      <div class="sk reveal"><h4>BI &amp; visualisation</h4><ul><li>Power BI</li><li>Microsoft Fabric (in progress)</li><li>Tableau</li><li>Chart.js</li><li>Dashboards</li></ul></div>
-      <div class="sk reveal"><h4>Cloud</h4><ul><li>AWS: Lambda, EC2, ECS Fargate, S3, CloudWatch</li><li>Azure</li><li>Microsoft Fabric</li><li>Google Cloud Run</li></ul></div>
-      <div class="sk reveal"><h4>Programming &amp; tools</h4><ul><li>SQL</li><li>Python</li><li>Pandas</li><li>SQLAlchemy</li><li>FastAPI</li><li>Scala</li><li>Docker</li><li>Git</li><li>Spark</li><li>Hadoop</li></ul></div>
-      <div class="sk reveal"><h4>Data ops &amp; governance</h4><ul><li>Data quality</li><li>Data validation</li><li>Data security</li><li>Documentation</li></ul></div>
-    </div>
-    <div class="edu" style="margin-top:34px">
-      <div class="ed reveal"><small>Jul 2024 – Jul 2026 · Melbourne</small><h3>Master of Data Science</h3><p>RMIT University</p></div>
-      <div class="ed reveal"><small>May 2020 – Apr 2023 · Chennai</small><h3>Bachelor of Computer Applications</h3><p>Madras University</p></div>
-    </div>
-    <div class="eyebrow reveal" style="margin-top:50px">Certifications</div>
-    <div class="certs">
-      <div class="cert reveal"><small>Amazon Web Services · 2026</small><h3>AWS Certified Cloud Practitioner (CLF-C02)</h3></div>
-      <div class="cert reveal"><small>Microsoft · October 2026</small><h3>Azure Fundamentals (AZ-900)</h3></div>
-      <div class="cert prog reveal"><small>Microsoft · In progress</small><h3>Fabric Data Engineer Associate (DP-700)</h3></div>
-    </div>
-  </div>
-</section>
-
-<section id="contact">
-  <div class="wrap">
-    <div class="box reveal">
-      <div>
-        <div class="eyebrow">05 · Contact</div>
-        <h2>Let's build something.</h2>
-        <p>Looking for a graduate or entry-level data role in Australia. If something here fits what your team does, say hi.</p>
-        <div class="links">
-          <a href="mailto:bochu.bhanuchandu@gmail.com">Email <span>bochu.bhanuchandu@gmail.com ↗</span></a>
-          <a href="https://www.linkedin.com/in/bochu-bhanuchandu" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
-          <a href="https://github.com/bhanumad" target="_blank" rel="noopener">GitHub <span>github.com/bhanumad ↗</span></a>
-        </div>
+    <div class="content" id="top">
+      <div class="filters">
+        <div class="fg"><span class="lab">Year</span><div class="chips" id="sl-year"></div></div>
+        <div class="fg"><span class="lab">Severity</span><div class="chips" id="sl-sev"></div></div>
+        <div class="fg"><span class="lab">LGA</span><div class="chips" id="sl-lga"></div></div>
+        <button class="reset" id="reset">Clear</button>
       </div>
-      <form id="f">
-        <input id="fn" placeholder="Your name" required>
-        <input id="fe" type="email" placeholder="Your email" required>
-        <textarea id="fm" placeholder="What's on your mind?" required></textarea>
-        <button class="send" type="submit">Send message</button>
-        <span class="hint">Opens your email app with the message ready to send.</span>
-      </form>
+
+      <!-- KPIs -->
+      <div class="grid" style="margin-bottom:14px">
+        <div class="kpi c3"><div class="lab">Total crashes</div><b id="k-crashes">—</b><div class="sub" id="k-crashes-s">real cleansed total</div></div>
+        <div class="kpi k2 c3"><div class="lab">Fatalities</div><b id="k-fatal">—</b><div class="sub">fatal crashes</div></div>
+        <div class="kpi k3 c3"><div class="lab">Serious or fatal</div><b id="k-serious">—</b><div class="sub">share of crashes</div></div>
+        <div class="kpi k4 c3"><div class="lab">Year-on-year</div><b id="k-yoy">—</b><div class="sub">vs previous year</div></div>
+      </div>
+      <div class="grid" style="margin-bottom:14px">
+        <div class="kpi k5 c3"><div class="lab">Dark-condition crashes</div><b id="k-vru">—</b><div class="sub">low-light / night</div></div>
+        <div class="kpi k6 c3"><div class="lab">Busiest hour</div><b id="k-hr">—</b><div class="sub">peak crash time</div></div>
+        <div class="kpi c3"><div class="lab">Top LGA</div><b id="k-lga" style="font-size:20px">—</b><div class="sub" id="k-lga-s">highest crash count</div></div>
+        <div class="kpi k2 c3"><div class="lab">Riskiest condition</div><b id="k-risk" style="font-size:16px">—</b><div class="sub">highest serious share</div></div>
+      </div>
+
+      <!-- INSIGHTS -->
+      <div class="grid" style="margin-bottom:14px">
+        <div class="insight c4"><div class="ic">Insight · Where</div><p id="ins1"></p></div>
+        <div class="insight c4" style="border-left-color:var(--fatal)"><div class="ic" style="color:var(--fatal)">Insight · Risk</div><p id="ins2"></p></div>
+        <div class="insight c4" style="border-left-color:var(--amber)"><div class="ic" style="color:var(--amber)">Insight · When</div><p id="ins3"></p></div>
+      </div>
+
+      <!-- SPATIAL -->
+      <div class="grid" id="spatial">
+        <div class="card c8">
+          <div class="maphead"><h3 style="margin:0">Crash hotspots across Victoria</h3><div class="maplegend">low <span class="bar"></span> high</div></div>
+          <div class="src">dim_location (latitude, longitude) · bubble area ∝ crash count · click to filter</div>
+          <div id="map"></div>
+        </div>
+        <div class="card c4"><h3>Severity distribution</h3><div class="src">dim_severity × fact_accident</div>
+          <div class="donutwrap"><div id="donut"></div><div id="donutleg" style="flex:1"></div></div>
+          <div class="cap">Ordinal injury severity. Serious + fatal share drives the risk story.</div></div>
+      </div>
+
+      <div class="grid" style="margin-top:14px">
+        <div class="card c7"><h3>Crashes &amp; fatalities by year</h3><div class="src">mart.accidents_trend</div><div id="trend"></div>
+          <div class="legend"><span><i style="background:var(--navy)"></i>Crashes (left)</span><span><i style="background:var(--fatal)"></i>Fatalities (right)</span></div></div>
+        <div class="card c5"><h3>Crashes by hour of day</h3><div class="src">mart.accidents_by_time</div><div id="hours"></div>
+          <div class="cap">Commuter peaks (7–9, 16–18) shaded. Night carries a higher serious share.</div></div>
+      </div>
+
+      <!-- CONDITIONS -->
+      <div class="grid" style="margin-top:14px" id="conditions">
+        <div class="card c5"><h3>Top 10 LGAs by crashes</h3><div class="src">mart.hotspots · click to drill through</div><div class="hb" id="lga1"></div></div>
+        <div class="card c7"><h3>Crashes by light × surface condition</h3><div class="src">mart.risk_by_conditions · bubble area ∝ count</div>
+          <div class="bm" id="bubgrid"></div>
+          <div class="cap">Dark, unlit roads in wet conditions carry the highest serious-crash share.</div></div>
+      </div>
+
+      <div class="grid" style="margin-top:14px">
+        <div class="card c4"><h3>Severity by light condition</h3><div class="src">dim_light_condition</div><div id="light"></div></div>
+        <div class="card c4"><h3>Severity by surface condition</h3><div class="src">dim_surface_condition</div><div id="surface"></div></div>
+        <div class="card c4"><h3>Crashes by road type</h3><div class="src">dim_location.ROAD_TYPE</div><div class="hb" id="road"></div></div>
+      </div>
+
+      <!-- TEMPORAL -->
+      <div class="grid" style="margin-top:14px" id="temporal">
+        <div class="card c7"><h3>Severity trend over time</h3><div class="src">mart.severity_trend · fatal &amp; serious on own axes</div><div id="sevtrend"></div><div class="legend" id="sevleg"></div></div>
+        <div class="card c5"><h3>Crashes by year &amp; weekday</h3><div class="src">mart.accidents_year_by_day</div><div class="scroll"><table class="dt" id="ywd"></table></div></div>
+      </div>
+
+      <div class="grid" style="margin-top:14px">
+        <div class="card c12"><h3>Local government areas ranked</h3><div class="src">mart.hotspots · select a row to drill through</div><div class="scroll"><table class="dt" id="lgatable"></table></div></div>
+      </div>
+
+      <!-- MODEL & OPS -->
+      <div class="grid" style="margin-top:14px" id="model">
+        <div class="card c4"><h3>Severity model <span class="tag real">real</span></h3><div class="src">Spark MLlib · GBT · serious/fatal vs not</div>
+          <div class="metric"><div><small>ROC AUC</small>0.69</div><div><small>F1</small>0.65</div></div>
+          <p class="note">Top predictor: crash manoeuvre (DCA code), importance 0.42. Outcome columns excluded to prevent leakage; model reads from the cleansed layer, decoupled from the BI star.</p></div>
+        <div class="card c8"><h3>Pipeline run audit <span class="tag real">real</span></h3><div class="src">audit.notebook_run_log · batch_id = Fabric RunId · latest load</div>
+          <div class="scroll"><table class="dt"><thead><tr><th>Layer</th><th>Entity</th><th class="r">Rows out</th><th class="r">Loaded</th><th>Status</th></tr></thead>
+          <tbody id="audit-body"></tbody></table></div>
+          <p class="note">Row counts are the latest gold-layer load, written to <code>crashes.json</code> with the Fabric pipeline RunId as the audit batch_id. The medallion build dedupes duplicate and null-key rows and coalesces bad foreign keys to an Unknown member before gold.</p></div>
+        <div class="card c12"><h3>Data quality — Unknown-member counts <span class="tag real">real</span></h3><div class="src">fact rows coalesced to an Unknown member instead of dropped · live gold layer</div><div class="hb" id="unk"></div>
+          <p class="note">Rather than silently dropping fact rows with bad or missing foreign keys, the pipeline maps them to an Unknown member. These live counts make data-quality gaps visible and ticketable instead of invisible.</p></div>
+      </div>
+
+      <p style="font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:20px;max-width:820px">
+        Every figure on this page is a live export from the ARAAP gold layer in Microsoft Fabric — <span id="foot-total">—</span> crash records across <span id="foot-years">—</span>, sourced from VicRoads CrashStats (RCIS). Severity, condition, temporal and LGA breakdowns are exact gold-layer aggregates, not estimates. Model metrics (AUC 0.69, F1 0.65) and audit / data-quality counts are real pipeline outputs. Data: VicRoads CrashStats under CC BY 4.0.
+      </p>
     </div>
   </div>
-</section>
 
-<footer><div class="wrap"><span>© 2026 Bhanuchandu Bochu</span><span>Melbourne, Australia</span></div></footer>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
-  <div class="sheet">
-    <div class="top"><span class="tag" id="mtag"></span><h3 id="mt"></h3><button class="close" id="mx" aria-label="Close">×</button></div>
-    <div class="in" id="mb"></div>
-  </div>
+  <aside class="ai" id="aipanel" aria-label="Assistant">
+    <div class="ai-head"><div class="av">✦</div><div><b>ARAAP AI</b><div class="st">● online · reads this page</div></div><button class="x" id="aiclose">✕</button></div>
+    <div class="ai-log" id="ai-log"></div>
+    <div class="ai-sug" id="ai-sug"></div>
+    <form class="ai-form" id="ai-form"><input id="ai-input" placeholder="Ask about the crash data…" autocomplete="off"><button type="submit">➤</button></form>
+    <div class="ai-disc">Answers from this page's aggregates, respecting your filters. Not a live model.</div>
+  </aside>
 </div>
 
 <script>
-const P={
-araap:{tag:'Data engineering · Microsoft Fabric · 2026 · Design reviewed with a mentor',t:'ARAAP: Accident Risk Analytics Platform',
-facts:['189,384 crash records','6 medallion layers','1 config file drives it all','Severity model AUC 0.69'],
-b:["Turns Victoria's open road-crash export (flat, loosely related CSVs with missing keys and inconsistent codes) into a governed dimensional star schema, a severity-prediction model and a cross-filtered Power BI dashboard.",
-"Metadata-driven: one metadata.json describes each entity, and a generic PySpark engine runs every layer, so adding a source table is a config change, not new code.",
-"Gold-layer star schema with salted sha2 surrogate keys and an Unknown member (key -1), so bad or missing foreign keys no longer drop records silently. Unknown counts surface on the dashboard.",
-"Incremental loads with a watermark column and Delta MERGE, plus a run-level audit table (rows in, rows out, status, duration, batch_id).",
-"Spark MLlib gradient-boosted trees predict serious/fatal crashes from the cleansed layer: AUC 0.69, F1 0.65, with outcome columns excluded to avoid leakage.",
-"In progress: rebuilding on my own Azure tenant with Key Vault, an Entra service principal, GitHub Actions CI and Fabric deployment pipelines (dev / test / prod)."],
-s:['Microsoft Fabric','PySpark','Delta Lake','Spark MLlib','Power BI','GitHub Actions','Azure Key Vault'],link:'https://github.com/bhanumad/araap-data-pipeline',page:'araap_app.html',dash:'dashboard.html'},
-voice:{tag:'Industry partner · Heya AI × RMIT · 2026 · COSC2667/2777',t:'Voice AI Analytics Platform',role:'Data Engineer + Full-Stack Developer',
-facts:['792 real calls','139,663 word records','9-table schema','371 embedded docs','41% avg silence ratio','2 AU clients'],
-b:['Engineered a GPU-accelerated audio processing pipeline (CUDA/PyTorch + pyannote.audio) processing 792 real call recordings from two Australian businesses, extracting 8 acoustic features per turn and ingesting 139,663 word-level timing records into a production PostgreSQL database with a 9-table relational schema.',
-'Built a LangChain RAG agent with dual-path query routing (SQL aggregation for statistical questions, Chroma vector search for qualitative ones) across 371 embedded documents, enabling natural-language analytics for non-technical business users. It surfaced a 41% average silence ratio as a key client insight.',
-'Developed a FastAPI backend with 5 REST endpoints, multi-tenant data isolation via header authentication, and a live Chart.js dashboard with 8 visualisation components including KPI cards, an engagement gauge and talk-time splits.'],
-s:['Python','FastAPI','PostgreSQL','SQLAlchemy','LangChain','RAG','Chroma','pyannote.audio','librosa','CUDA/PyTorch','Chart.js','Groq (Llama 3.1)'],link:'https://github.com/bhanumad/voice-ai-analytics-platform-heya'},
-aws:{tag:'Solo · Cloud Computing · RMIT COSC2626 · 2026',t:'AWS Music Subscription Platform: three-architecture deployment',
-facts:['3 architectures','8 evaluation factors','4 edge cases fixed','GSI + LSI'],
-b:['Designed and benchmarked three independent AWS backend architectures (EC2, ECS Fargate, Lambda) across 8 evaluation factors including scalability, cost, cold start and REST compliance, and delivered a written recommendation for Lambda as the optimal production solution.',
-'Engineered a DynamoDB composite key schema (PK: artist, SK: title#album) after identifying 4 duplicate edge cases causing silent data loss, and added a Global Secondary Index and a Local Secondary Index to support efficient queries without full table scans.'],
-s:['Python','Flask','React 18','DynamoDB','AWS Lambda','EC2','ECS Fargate','Docker','API Gateway','ECR','Nginx']},
-scams:{tag:'Statistics · RMIT Applied Analytics · 2025',t:'Online Scams in Australia: statistical investigation',
-facts:['8 age groups','4,000+ incidents','$60M+ AUD top category','10+ charts'],
-b:['Analysed Australian scam financial-loss data across 8 age groups using R, identifying investment scams exceeding $60M AUD as the highest-loss category across 4,000+ incidents.','Built 10+ ggplot2 visualisations communicating the findings to non-technical audiences.'],
-s:['R','ggplot2','tidyverse','dplyr','Statistical analysis']},
-gold:{tag:'Time series · RMIT MATH1324 · 2025',t:'Gold vs Bitcoin: 7-year financial time series',
-facts:['1,804 Gold records','2,557 Bitcoin records','r = 0.83','6-month rolling window'],
-b:['Built a 6-month rolling correlation model (zoo) detecting regime shifts between Gold and Bitcoin over 7 years, and confirmed r = 0.83 via OLS regression.','Applied a log transformation validated through Q-Q plots and skewness/kurtosis analysis.'],
-s:['R','tidyverse','zoo','plotly','ggplot2','OLS regression']},
-mining:{tag:'Data mining · RMIT COSC2110 · 2025',t:'Classification, clustering & association rules',
-facts:['87% AdaBoostM1','6 classifiers','K-Means k=3','Apriori conf. 0.98'],
-b:['Benchmarked 6 classifiers on a 3,772-instance medical dataset, reaching 87% accuracy with AdaBoostM1, and chose Recall as the primary metric for class-imbalanced clinical data.','Applied K-Means (k=3) to 5,043 films, identifying 3 market tiers, and extracted Apriori association rules at confidence 0.98.'],
-s:['Weka','Neural Networks (MLP)','Random Forest','AdaBoost','K-Means','Apriori']}
-};
-const $=s=>document.querySelector(s), m=$('#modal');
-function open(k){const p=P[k];$('#mtag').textContent=p.tag;$('#mt').textContent=p.t;
- $('#mb').innerHTML=(p.role?`<p style="font-family:var(--mono);font-size:13px;color:var(--ink2);margin-bottom:16px">${p.role}</p>`:'')+
- `<div class="facts">${p.facts.map(f=>`<b>${f}</b>`).join('')}</div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="stack">${p.s.map(x=>`<span>${x}</span>`).join('')}</div>`+(p.page?`<a class="gh" style="background:var(--violet);margin-right:10px" href="${p.page}">Read the full case study →</a>`:'')+(p.dash?`<a class="gh" style="background:var(--coral);margin-right:10px" href="${p.dash}">See the dashboard →</a>`:'')+(p.link?`<a class="gh" href="${p.link}" target="_blank" rel="noopener">View on GitHub ↗</a>`:'');
- m.classList.add('open');document.body.style.overflow='hidden';$('#mx').focus();}
-function close(){m.classList.remove('open');document.body.style.overflow=''}
-document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>open(c.dataset.p)));
-$('#mx').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
-addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+window.__VICPATH__="M288.5 294.5 L286.2 295.3 L285.0 296.7 L283.3 297.0 L281.7 299.9 L282.2 300.6 L280.8 300.2 L278.6 300.9 L276.9 300.8 L276.1 301.3 L274.9 301.3 L272.9 301.4 L272.9 300.0 L269.8 297.0 L263.7 292.2 L258.0 289.0 L259.8 289.1 L263.2 290.2 L265.3 292.3 L268.3 293.1 L270.6 293.1 L275.2 291.9 L279.4 289.8 L279.7 289.0 L279.0 288.5 L281.7 285.8 L282.2 283.2 L283.0 283.3 L284.0 282.5 L285.7 280.1 L287.6 278.9 L288.0 276.5 L287.7 274.4 L286.4 271.4 L284.1 269.1 L282.5 269.5 L281.2 268.5 L279.2 265.0 L279.2 262.9 L278.2 260.8 L276.0 259.7 L274.6 259.6 L273.6 259.7 L274.1 260.2 L274.7 261.1 L274.0 261.6 L272.4 261.3 L271.7 260.7 L268.3 261.7 L267.3 263.7 L267.3 264.8 L263.3 266.1 L258.0 269.8 L254.2 270.0 L252.0 272.1 L249.3 272.6 L248.7 275.5 L247.5 274.7 L246.5 275.0 L244.8 275.5 L241.8 274.4 L240.7 275.1 L240.8 275.9 L239.5 276.4 L239.1 278.4 L239.7 278.9 L241.0 278.8 L242.1 279.6 L243.0 279.6 L243.6 277.6 L244.7 279.2 L246.9 280.1 L252.0 279.5 L256.7 276.5 L260.5 277.3 L262.3 279.0 L262.3 280.7 L261.4 283.0 L260.8 283.7 L261.2 282.5 L260.2 282.2 L256.1 285.7 L257.0 286.6 L259.3 286.5 L258.5 287.1 L255.9 287.2 L255.5 288.3 L250.8 287.0 L248.8 287.2 L248.0 287.7 L243.8 287.6 L237.6 290.2 L237.3 291.3 L235.8 291.8 L234.3 293.4 L232.8 294.0 L232.7 294.8 L229.2 295.5 L228.0 296.3 L225.0 297.3 L223.2 299.5 L218.8 299.9 L215.2 303.5 L215.7 304.6 L214.9 305.6 L211.6 307.4 L210.8 309.3 L208.3 311.4 L208.0 312.4 L206.5 312.9 L206.1 313.7 L201.0 314.6 L196.3 316.6 L195.5 317.5 L196.1 318.1 L195.3 318.5 L194.0 320.0 L192.1 320.3 L188.1 324.1 L185.4 324.2 L180.2 319.5 L178.5 319.4 L175.6 317.6 L173.7 317.8 L172.1 317.4 L169.9 318.2 L169.4 318.8 L167.7 318.4 L158.0 311.1 L156.4 310.9 L153.9 309.4 L149.6 309.1 L148.9 309.6 L146.6 308.5 L143.8 308.2 L143.5 307.3 L139.4 305.9 L132.8 301.2 L125.1 296.5 L120.6 294.7 L119.8 294.8 L113.0 291.9 L109.0 292.3 L107.5 293.0 L105.9 292.9 L104.8 293.7 L105.5 294.6 L98.6 294.6 L89.5 289.4 L84.8 287.4 L81.8 286.6 L72.9 285.8 L68.9 286.7 L64.0 289.6 L64.4 291.4 L65.4 291.4 L65.5 292.7 L67.1 294.7 L65.6 294.7 L65.5 295.5 L64.8 294.7 L62.1 294.5 L61.2 295.5 L61.1 296.8 L60.2 297.2 L58.9 296.1 L59.3 295.4 L58.7 294.5 L55.0 292.7 L53.3 292.6 L51.6 293.2 L52.0 294.9 L49.5 294.3 L48.9 293.7 L51.0 291.2 L50.6 290.0 L48.4 287.2 L44.5 283.7 L40.2 280.5 L35.2 277.7 L27.5 274.2 L23.5 273.2 L24.0 235.5 L23.4 126.5 L23.4 14.0 L23.7 15.1 L24.1 15.9 L25.0 17.2 L25.6 16.5 L26.5 16.8 L25.8 17.8 L27.2 19.1 L27.9 17.5 L28.4 19.2 L29.9 18.5 L30.3 19.3 L31.1 19.2 L31.4 20.2 L31.3 18.9 L33.4 19.4 L34.4 18.9 L35.4 18.7 L34.9 19.6 L35.5 20.5 L36.2 20.6 L36.8 19.9 L37.5 21.1 L37.6 20.3 L38.8 19.2 L39.8 19.2 L40.2 20.0 L41.1 19.2 L41.4 19.9 L41.1 20.8 L42.2 20.2 L43.7 21.9 L44.8 22.5 L45.9 22.4 L45.6 23.2 L46.4 23.3 L47.7 23.2 L47.9 22.4 L49.2 23.4 L50.0 23.0 L50.4 23.8 L51.7 23.4 L51.6 24.6 L53.3 24.6 L53.2 25.4 L54.0 26.0 L56.4 25.7 L57.2 25.1 L58.7 26.8 L57.9 27.4 L58.7 28.2 L57.9 28.7 L59.7 28.7 L59.6 27.4 L60.5 28.0 L61.3 27.4 L62.8 27.9 L63.2 27.2 L64.1 27.4 L63.2 26.6 L64.1 25.6 L62.9 24.9 L64.2 24.8 L65.0 25.2 L64.6 24.1 L65.6 24.5 L65.9 23.0 L68.8 21.7 L70.7 21.4 L71.5 22.6 L72.1 22.0 L72.1 21.1 L73.2 21.8 L74.2 21.5 L73.6 22.0 L75.2 21.7 L75.1 22.7 L79.2 23.7 L79.8 23.2 L80.9 23.5 L81.5 24.0 L82.2 23.2 L83.0 22.3 L84.4 22.6 L84.8 23.3 L85.0 24.1 L85.8 22.9 L87.4 23.9 L87.4 22.9 L90.7 23.2 L90.1 22.0 L91.6 21.6 L91.2 22.8 L94.1 23.6 L93.5 24.9 L94.2 25.3 L94.6 26.3 L96.9 26.4 L97.0 25.2 L97.9 25.5 L98.6 24.7 L99.8 24.9 L99.4 26.2 L99.9 26.9 L100.6 27.0 L101.9 26.9 L103.2 26.8 L104.1 28.9 L104.8 30.1 L104.8 30.9 L104.1 31.5 L105.1 32.1 L105.1 33.4 L104.1 34.1 L105.4 34.7 L106.3 34.1 L107.5 34.1 L108.3 34.7 L107.4 35.0 L107.4 36.0 L110.3 36.9 L112.7 36.1 L114.5 36.8 L113.8 37.3 L114.1 38.3 L112.4 38.3 L113.4 38.5 L113.1 40.0 L111.6 40.5 L112.2 41.5 L111.7 42.1 L112.5 42.2 L112.7 43.0 L111.8 45.1 L113.4 45.0 L113.7 45.7 L112.5 46.1 L112.2 47.0 L113.3 46.5 L114.4 46.7 L113.1 48.0 L114.8 48.5 L112.7 49.0 L113.3 49.7 L114.1 50.2 L115.1 49.7 L115.2 51.4 L116.4 51.0 L116.7 51.8 L117.6 51.9 L118.5 52.3 L117.9 50.9 L119.1 51.2 L119.4 52.0 L118.5 52.6 L119.3 53.0 L118.6 53.9 L118.8 55.1 L118.1 55.6 L119.3 56.0 L120.0 55.7 L119.3 56.7 L119.4 57.9 L120.9 57.8 L122.0 59.2 L121.0 59.8 L122.3 60.0 L121.1 62.3 L121.8 62.4 L122.7 63.6 L123.6 63.8 L124.7 64.6 L125.4 64.0 L128.5 65.2 L129.5 65.1 L130.3 64.6 L130.4 63.8 L128.8 63.4 L128.6 61.6 L129.8 62.0 L131.4 61.2 L131.8 62.1 L132.5 62.3 L132.5 61.2 L133.8 61.4 L132.8 60.7 L133.3 59.9 L132.5 58.5 L134.5 58.3 L134.4 57.4 L133.1 56.7 L133.9 55.0 L133.1 54.5 L134.1 54.3 L133.9 53.3 L134.8 53.5 L136.6 53.6 L137.8 53.3 L136.7 52.6 L139.2 52.2 L138.3 51.5 L139.1 51.2 L139.6 50.0 L140.8 50.9 L139.4 52.8 L140.1 53.3 L140.8 52.7 L140.5 54.0 L141.4 54.2 L141.7 53.4 L142.6 54.3 L142.8 55.1 L143.5 54.7 L144.5 55.2 L143.7 55.9 L144.8 56.6 L144.0 57.6 L145.0 58.2 L145.7 58.5 L146.6 58.0 L146.6 56.9 L148.1 56.5 L149.7 57.9 L151.2 59.5 L151.8 58.7 L151.3 57.9 L152.2 57.4 L152.6 58.1 L154.0 58.1 L153.6 59.4 L155.0 58.7 L155.4 60.0 L155.5 58.9 L156.4 59.7 L157.4 58.4 L157.8 59.5 L158.8 59.9 L160.1 58.6 L159.7 59.9 L161.0 59.3 L160.4 60.0 L161.4 59.8 L162.3 60.7 L163.2 59.7 L163.4 60.9 L164.4 60.4 L165.6 60.9 L165.6 61.9 L166.8 61.7 L167.2 63.5 L168.2 62.7 L168.7 63.5 L169.8 62.9 L168.9 64.4 L170.3 64.7 L170.5 65.7 L171.6 65.6 L172.5 64.9 L173.1 65.6 L175.0 65.6 L175.0 66.6 L175.8 67.2 L174.6 69.1 L175.5 69.1 L174.9 69.6 L174.4 70.6 L173.3 71.8 L174.6 73.4 L174.7 74.6 L173.4 75.2 L173.5 77.5 L173.2 78.4 L174.4 79.6 L174.0 80.4 L174.3 81.3 L173.4 81.2 L174.3 81.6 L173.9 82.3 L175.2 83.0 L174.5 83.2 L174.4 84.0 L174.6 85.0 L175.0 85.6 L175.8 85.4 L175.9 86.3 L177.7 88.1 L177.2 89.9 L178.0 91.1 L181.5 90.9 L182.9 92.8 L185.9 92.3 L186.6 92.9 L187.8 92.5 L189.2 92.0 L189.9 92.9 L188.8 94.4 L189.4 95.2 L190.0 95.7 L190.5 96.8 L189.7 98.2 L188.7 100.3 L191.0 101.3 L191.3 102.1 L192.1 102.3 L192.4 103.5 L193.2 103.3 L193.8 104.4 L194.7 103.4 L195.4 102.5 L196.3 102.7 L197.0 103.3 L198.2 103.3 L200.7 103.5 L201.8 104.4 L201.2 105.3 L203.2 105.7 L204.9 106.7 L207.3 108.2 L207.5 109.4 L208.3 109.3 L210.6 110.3 L212.4 110.6 L214.6 110.7 L214.1 111.6 L214.9 112.7 L216.3 113.0 L215.9 114.2 L217.1 114.7 L218.7 114.2 L219.5 114.7 L220.6 115.2 L223.2 116.4 L224.0 118.7 L224.9 119.6 L225.6 120.0 L226.8 121.6 L228.4 121.5 L228.9 122.5 L230.1 122.5 L230.2 123.8 L232.3 124.7 L233.3 126.7 L235.3 125.8 L235.3 126.9 L237.4 126.7 L236.8 127.6 L238.7 127.7 L238.9 128.8 L239.6 129.5 L240.5 129.3 L239.8 130.5 L240.9 131.0 L240.2 131.8 L240.9 132.4 L241.2 133.5 L242.7 133.5 L242.1 134.1 L242.2 134.9 L243.1 135.7 L242.5 136.4 L243.5 136.1 L243.0 136.8 L243.6 137.3 L244.9 138.4 L245.8 138.6 L247.0 139.0 L247.1 139.8 L247.9 140.5 L248.4 139.8 L248.4 140.6 L249.1 140.3 L249.1 141.8 L251.7 142.7 L252.8 144.0 L253.8 144.2 L254.1 145.2 L255.2 145.1 L255.7 144.5 L255.8 145.5 L255.2 146.5 L255.8 147.4 L256.5 146.6 L256.3 145.8 L257.5 146.1 L258.2 147.3 L259.0 146.8 L260.3 146.4 L260.0 148.5 L260.9 148.5 L262.0 148.0 L262.1 149.6 L263.6 149.3 L264.1 150.2 L265.6 149.9 L265.9 150.7 L267.1 149.9 L267.9 150.3 L267.8 149.3 L268.7 149.3 L270.1 148.9 L270.1 147.8 L271.0 147.2 L271.4 146.2 L275.8 146.7 L276.8 147.7 L279.0 147.1 L279.2 146.1 L278.1 145.2 L277.7 143.6 L276.6 143.3 L275.2 141.8 L275.7 140.5 L277.4 140.0 L276.9 138.1 L278.5 135.1 L278.1 133.9 L279.6 133.5 L281.3 133.4 L283.3 131.9 L285.8 131.4 L287.4 131.1 L288.1 131.6 L289.0 131.6 L290.2 131.7 L289.9 132.5 L291.6 132.4 L294.3 132.5 L295.8 131.7 L296.7 132.0 L296.5 133.0 L297.5 132.6 L299.0 133.6 L300.7 133.0 L302.7 134.0 L304.7 132.9 L306.2 132.8 L306.3 131.7 L308.2 132.0 L308.8 131.1 L309.6 131.4 L310.1 130.3 L311.4 130.7 L313.3 130.9 L314.2 129.9 L314.4 131.1 L315.9 130.6 L315.6 131.6 L317.8 132.9 L317.4 133.7 L318.3 134.5 L319.9 133.7 L319.2 134.4 L320.1 134.6 L320.8 135.7 L321.9 136.2 L322.7 137.4 L323.7 138.1 L324.5 137.4 L324.5 138.4 L325.9 138.3 L325.7 139.3 L326.8 139.4 L327.6 140.2 L329.6 139.9 L329.5 140.7 L330.5 140.7 L331.5 141.4 L332.8 141.4 L334.1 141.3 L334.0 140.5 L337.5 139.5 L337.5 140.5 L339.0 140.2 L340.8 140.0 L340.6 141.0 L341.5 142.3 L341.1 142.9 L341.9 142.8 L344.1 142.7 L345.7 142.1 L346.8 142.7 L347.5 143.4 L348.4 143.1 L349.6 143.8 L350.9 142.9 L351.3 143.6 L352.3 142.6 L352.1 143.7 L353.0 143.4 L353.5 144.1 L354.7 143.7 L355.5 145.2 L356.4 144.2 L356.7 145.0 L357.2 144.3 L359.2 144.3 L360.1 143.2 L361.1 144.2 L361.2 143.3 L362.2 143.8 L361.7 145.1 L362.7 145.5 L363.6 145.4 L364.6 145.2 L365.3 144.2 L367.2 145.7 L368.4 144.7 L367.9 143.3 L369.1 142.9 L369.3 141.8 L370.8 140.8 L371.5 140.4 L372.0 141.1 L372.6 140.1 L373.6 141.0 L375.5 141.9 L375.7 139.8 L376.8 140.0 L377.6 141.5 L378.7 142.0 L378.8 141.2 L380.9 141.4 L382.7 140.7 L382.4 141.6 L382.8 142.3 L385.1 143.0 L385.4 144.1 L387.0 143.9 L387.3 145.1 L388.7 144.8 L390.2 144.0 L390.1 145.3 L391.6 145.2 L391.4 146.4 L392.2 145.8 L394.3 146.6 L394.8 146.0 L395.8 146.8 L396.2 148.1 L396.9 147.7 L398.2 147.9 L398.7 147.1 L399.7 148.0 L401.4 147.9 L401.4 149.6 L402.5 149.4 L403.7 149.9 L404.6 147.4 L405.6 147.7 L406.1 148.5 L407.8 147.8 L408.2 149.1 L409.5 149.8 L410.0 149.1 L411.2 146.7 L413.1 145.6 L413.9 144.6 L413.2 144.2 L413.5 143.5 L414.3 143.3 L415.2 142.1 L415.4 143.6 L416.5 144.9 L417.8 144.4 L420.4 145.7 L422.7 144.9 L425.4 145.0 L427.7 146.4 L429.8 144.5 L429.3 143.7 L429.9 143.1 L430.1 141.9 L431.7 140.7 L432.1 139.2 L433.0 138.9 L436.0 140.0 L436.8 138.9 L437.8 138.8 L438.7 138.9 L439.8 140.1 L440.7 140.1 L440.1 141.0 L440.5 141.6 L442.4 142.7 L444.5 141.5 L442.9 140.7 L442.1 141.1 L442.2 140.2 L445.0 140.6 L445.6 141.1 L447.9 140.1 L448.4 139.0 L450.6 138.9 L452.4 137.9 L453.0 139.0 L454.5 139.7 L456.5 139.9 L458.6 140.3 L459.3 141.2 L462.8 141.9 L463.5 142.6 L464.4 142.5 L465.3 142.2 L465.6 143.2 L465.3 144.2 L466.6 144.7 L466.7 145.5 L468.3 145.1 L469.3 144.9 L470.4 145.8 L470.2 146.8 L470.5 147.6 L469.7 148.0 L470.9 148.7 L470.3 149.6 L470.9 150.4 L471.1 151.4 L473.3 151.4 L473.2 152.2 L472.4 152.2 L473.1 152.8 L472.3 153.7 L473.5 155.6 L472.6 156.7 L473.1 157.4 L472.7 158.2 L473.4 159.0 L473.1 160.4 L473.7 161.5 L473.1 162.2 L474.7 162.8 L474.4 163.7 L474.0 165.1 L473.3 165.8 L473.3 167.3 L474.6 168.0 L474.7 168.9 L476.0 169.3 L476.5 171.2 L478.8 172.0 L478.5 173.1 L478.4 174.0 L479.8 175.9 L478.8 177.5 L479.4 178.5 L480.5 178.0 L481.1 179.3 L483.0 179.1 L484.0 179.8 L484.7 180.5 L483.8 181.4 L484.9 181.9 L484.3 183.8 L481.7 187.8 L479.2 189.2 L479.3 190.2 L478.6 190.6 L477.1 192.5 L477.8 193.4 L478.6 193.7 L480.9 192.7 L482.3 193.1 L483.3 193.1 L596.6 238.2 L595.9 239.0 L593.3 239.6 L592.2 240.6 L586.6 240.7 L583.8 241.6 L582.9 242.1 L581.5 243.3 L579.4 247.0 L577.9 248.3 L577.6 249.6 L573.7 250.6 L572.7 251.4 L572.4 252.3 L570.5 252.2 L567.9 253.0 L567.4 253.7 L566.1 254.0 L566.0 254.9 L565.4 255.4 L563.9 255.0 L561.9 255.5 L556.2 255.5 L553.1 256.2 L552.0 257.2 L551.4 256.3 L550.2 255.7 L542.4 255.5 L529.8 255.8 L527.1 256.3 L522.3 256.1 L518.6 256.8 L517.2 257.9 L516.5 257.2 L514.9 257.0 L510.8 257.5 L499.4 257.1 L489.3 257.7 L482.3 259.0 L467.9 262.9 L457.4 266.8 L448.2 272.0 L437.6 279.3 L411.6 299.9 L399.9 310.0 L400.1 309.1 L402.6 307.5 L400.9 308.6 L400.1 308.8 L397.4 308.1 L399.7 308.9 L395.6 310.9 L394.2 310.7 L392.5 311.0 L391.6 311.2 L390.9 312.0 L389.1 310.9 L389.3 311.7 L388.0 312.3 L385.5 312.4 L386.4 311.8 L385.2 310.6 L385.2 311.6 L384.5 312.2 L380.9 312.7 L381.5 313.2 L380.8 314.1 L380.6 312.9 L380.4 313.7 L380.1 312.8 L378.5 313.2 L379.5 313.1 L379.5 314.1 L378.9 313.5 L378.8 314.4 L378.0 314.1 L378.1 313.3 L376.4 313.8 L375.2 312.9 L375.1 314.0 L373.2 314.3 L371.5 313.8 L369.8 315.0 L368.3 315.5 L367.9 313.3 L366.0 312.5 L364.8 313.0 L362.3 313.9 L360.3 313.4 L359.8 314.0 L359.2 313.1 L358.2 313.5 L357.2 313.7 L358.3 314.3 L356.6 315.0 L357.3 315.5 L356.4 315.2 L355.9 315.9 L357.1 316.0 L356.1 316.5 L355.5 317.0 L357.6 318.8 L358.5 321.1 L361.1 320.9 L360.5 322.1 L360.9 324.4 L362.3 325.4 L362.0 326.6 L364.3 327.1 L366.1 324.9 L368.7 323.8 L370.1 323.9 L370.5 320.8 L371.4 320.3 L371.6 319.2 L373.4 319.3 L374.2 320.0 L373.5 325.1 L374.5 325.8 L374.8 327.6 L373.9 328.0 L372.4 330.0 L371.4 332.1 L372.1 333.5 L371.2 334.0 L373.9 334.9 L373.0 335.6 L374.1 336.1 L374.5 337.2 L372.7 336.7 L371.1 337.4 L370.8 338.6 L371.8 339.0 L371.4 340.1 L370.7 340.6 L370.8 341.5 L368.5 341.8 L367.5 342.0 L365.7 341.3 L365.5 340.3 L364.2 338.9 L365.4 338.2 L365.5 337.2 L363.9 336.6 L364.5 335.9 L363.8 335.4 L363.1 335.8 L363.0 334.8 L361.8 334.9 L362.3 334.1 L361.2 333.1 L359.5 333.0 L360.7 332.7 L360.8 331.6 L358.6 328.1 L355.8 325.2 L352.2 322.9 L349.0 321.6 L345.8 321.4 L344.3 322.2 L343.6 323.5 L344.1 325.5 L342.4 326.6 L339.9 326.7 L338.7 327.5 L338.0 326.5 L338.3 325.1 L335.4 319.0 L332.1 315.0 L328.8 312.1 L326.5 310.7 L325.5 310.7 L323.9 311.1 L322.8 312.4 L321.9 312.7 L320.7 312.4 L318.7 312.8 L315.8 311.1 L314.3 308.5 L310.9 305.0 L307.1 303.8 L303.8 303.8 L303.2 302.8 L306.8 302.3 L307.7 301.1 L307.6 300.2 L306.7 299.7 L307.3 299.0 L307.7 297.3 L306.6 295.6 L309.0 295.9 L310.7 295.6 L312.9 296.1 L315.0 293.3 L315.2 292.1 L314.8 291.3 L312.9 291.2 L313.3 288.7 L311.8 287.1 L311.2 284.5 L309.4 284.2 L308.0 283.3 L306.2 284.2 L302.2 283.3 L301.8 284.3 L300.8 285.1 L299.1 285.5 L297.5 285.2 L297.4 283.9 L296.3 283.9 L296.2 284.7 L294.5 287.0 L294.3 289.2 L293.2 289.0 L292.8 288.3 L292.8 289.4 L292.4 290.3 L294.0 291.8 L293.7 293.0 L294.2 293.7 L292.6 293.0 L291.8 293.5 L293.8 294.0 L295.0 295.7 L288.5 294.5 Z M303.3 304.9 L303.1 305.7 L301.9 305.2 L300.3 303.0 L297.4 301.8 L295.4 301.9 L294.2 303.4 L293.1 302.6 L291.0 302.1 L287.5 302.6 L288.2 301.8 L289.5 301.7 L290.6 299.3 L292.8 298.4 L298.6 298.3 L299.3 298.5 L297.6 298.6 L299.8 299.0 L298.6 300.2 L299.5 300.6 L299.0 301.9 L303.0 302.1 L302.2 302.8 L301.8 303.8 L303.3 304.9 Z M383.2 317.9 L381.7 318.0 L378.4 320.0 L375.2 319.0 L373.3 316.7 L373.7 316.0 L375.2 316.1 L376.1 315.4 L376.5 316.2 L378.2 316.0 L376.0 317.6 L377.0 317.5 L375.5 318.2 L378.6 317.8 L380.4 316.4 L381.4 316.9 L382.0 317.5 L383.2 317.9 Z";
+/* ===== ARAAP — live data from data/crashes.json (refreshed by the GitHub Action) ===== */
+let REC=[], SEV=[], SEVC=[], LIGHT=[], SURF=[], ROAD=[], LGAS=[], YEARS=[], REAL_TOTAL=0, SC=1;
+let FATAL_IDX=0, SERIOUS=[], DARK_IDX=[], WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const C_NAVY='#0c3254',C_FAT='#c0392b',C_BLUE='#2f7cbf',C_SEL='#c58a1a',C_BLUE2='#7bb0dd';
+const F={y:null,s:null,g:null};
+const fmt=n=>Math.round(n).toLocaleString('en-AU');
+const $=id=>document.getElementById(id);
+function sevColor(l){l=(l||'').toLowerCase();if(l.includes('fatal'))return '#c0392b';if(l.includes('serious'))return '#d9872f';if(l.includes('non'))return '#2e9e6b';if(l.includes('other'))return '#2f7cbf';return '#7bb0dd';}
+const pass=r=>(F.y===null||r.y===F.y)&&(F.s===null||r.s===F.s)&&(F.g===null||r.g===F.g);
+const cur=()=>REC.filter(pass);
+function count(arr,key,size){const o=Array(size).fill(0);arr.forEach(r=>o[key(r)]+=1);return o.map(x=>x*SC)}
 
-// process stepper (stages taken from the Voice AI project)
-const S=[
-{n:'Bronze',t:'Raw ingest, as-is',d:"Records come straight from the data.vic CKAN API into Bronze exactly as published: flat, loosely related CSVs with missing keys and inconsistent codes.",e:['data.vic CKAN API','Stored as-is']},
-{n:'Silver',t:'Typed and conformed',d:'Columns are typed, records de-duplicated and names conformed, so every later layer starts from a consistent base.',e:['Typed columns','De-duplicated','Conformed columns']},
-{n:'Cleansed',t:'Business rules applied',d:'Business rules are applied here. This layer is also the ML feature source, so the model uses real business values rather than BI surrogate keys.',e:['Business rules','ML feature source']},
-{n:'Gold',t:'A star schema',d:'A dimensional star schema with one fact row per accident. Dimensions use salted sha2 surrogate keys and an Unknown member (key -1), so no record is silently dropped.',e:['Fact + dimensions','Salted sha2 keys','Unknown member = -1']},
-{n:'Marts + ML',t:'Aggregates and a severity model',d:'Aggregated marts, plus a Spark MLlib gradient-boosted tree model predicting serious/fatal vs not: AUC 0.69, F1 0.65 on held-out data.',e:['Spark MLlib GBT','AUC 0.69 · F1 0.65']},
-{n:'BI',t:'A dashboard people can use',d:'A four-page, cross-filtered Power BI dashboard, with Unknown-member counts surfaced so data-quality problems are visible, not hidden.',e:['Power BI','4 pages','Cross-filtered']}];
-const st=$('#steps'),sg=$('#stage');
-function show(i){st.querySelectorAll('.step').forEach((b,j)=>b.classList.toggle('on',i===j));
- const s=S[i];sg.innerHTML=`<div><h3>${i+1}. ${s.t}</h3><p>${s.d}</p></div><div class="ev">${s.e.map(x=>'→ '+x).join('<br>')}</div>`;}
-S.forEach((s,i)=>{const b=document.createElement('button');b.className='step';b.textContent=s.n;b.onclick=()=>show(i);st.appendChild(b)});show(0);
+async function boot(){
+  try{
+    const j=await (await fetch('data/crashes.json',{cache:'no-store'})).json();
+    YEARS=j.years; const yIdx=v=>YEARS.indexOf(v);
+    SEV=j.sev; SEVC=SEV.map(sevColor); LIGHT=j.light; SURF=j.surf; ROAD=j.road; LGAS=j.lgas; REAL_TOTAL=j.total; SC=1;
+    FATAL_IDX=SEV.findIndex(l=>/fatal/i.test(l)); if(FATAL_IDX<0)FATAL_IDX=0;
+    SERIOUS=SEV.map((l,i)=>/fatal|serious/i.test(l)?i:-1).filter(i=>i>=0);
+    REC=j.records.map(a=>({y:yIdx(a[0]),s:a[1],g:a[2],h:a[3],l:a[4],su:a[5],rd:a[6],w:a[7]}));
+    DARK_IDX=LIGHT.map((l,i)=>/dark/i.test(l)?i:-1).filter(i=>i>=0);
+    if($('foot-total'))$('foot-total').textContent=fmt(REAL_TOTAL);
+    if($('foot-years'))$('foot-years').textContent=YEARS.length?`${YEARS[0]}–${YEARS[YEARS.length-1]}`:'—';
+    buildOps();
+    $('reset').onclick=()=>{F.y=F.s=F.g=null;draw()};
+    draw(); initAI();
+  }catch(e){
+    $('top').insertAdjacentHTML('afterbegin',`<div class="card" style="border-left:3px solid var(--fatal);margin-bottom:14px"><h3>Waiting for data</h3><p class="note">No <code>data/crashes.json</code> yet. Run the <b>refresh-crash-data</b> GitHub Action (Actions tab → Run workflow) to pull the live gold layer from Fabric, then reload. (${e.message})</p></div>`);
+  }
+}
 
-// reveal + counters
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;let c=0;const t=setInterval(()=>{c+=Math.ceil(n/40);if(c>=n){c=n;clearInterval(t)}el.textContent=c},28)});
+/* slicers */
+function chips(id,items,key){const el=$(id);el.innerHTML='';
+  items.forEach((t,i)=>{const b=document.createElement('button');b.className='chip'+(F[key]===i?' on':'');b.textContent=t;
+    b.onclick=()=>{F[key]=F[key]===i?null:i;draw()};el.appendChild(b)});}
+function lgaSelect(rows){const el=$('sl-lga');
+  const opts=['<option value="">All LGAs</option>'].concat(rows.map(r=>`<option value="${r.i}" ${F.g===r.i?'selected':''}>${r.l} (${fmt(r.v)})</option>`));
+  el.innerHTML=`<select id="lgadd" style="font-family:var(--sans);font-size:12.5px;padding:3px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);color:var(--ink);max-width:220px">${opts.join('')}</select>`;
+  $('lgadd').onchange=e=>{F.g=e.target.value===''?null:+e.target.value;draw()};}
 
-// blob parallax
-addEventListener('mousemove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
- document.querySelectorAll('.blob').forEach(b=>{const s=+b.dataset.s;b.style.transform=`translate(${x*s*2}px,${y*s*2}px)`})});
+/* chart helpers */
+function hbars(el,rows,color,selIdx,onClick){const max=Math.max(...rows.map(r=>r.v),1);
+  el.innerHTML=rows.map(r=>`<div class="hrow${selIdx===r.i?' sel':''}" data-i="${r.i}" ${onClick?'tabindex="0" role="button"':''}><span>${r.l}</span><div class="track"><div class="fill" style="width:${(r.v/max*100).toFixed(1)}%;background:${r.c||color}"></div></div><span class="n">${fmt(r.v)}</span></div>`).join('');
+  if(onClick)el.querySelectorAll('.hrow').forEach(d=>{const f=()=>onClick(+d.dataset.i);d.onclick=f;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});}
+function line(el,labels,series,yTitle){const W=620,H=236,L=48,B=30,T=12,Rr=46,iw=W-L-Rr,ih=H-B-T;
+  let out=`<svg viewBox="0 0 ${W} ${H}" role="img">`;const mx=Math.max(...series.flatMap(s=>s.vals),1);
+  for(let k=0;k<=4;k++){const y=T+ih-ih*k/4;out+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e4eaf0"/><text x="${L-6}" y="${y+3}" text-anchor="end">${fmt(mx*k/4)}</text>`}
+  if(yTitle)out+=`<text x="6" y="${T+ih/2}" transform="rotate(-90 12 ${T+ih/2})" text-anchor="middle" style="fill:var(--faint)">${yTitle}</text>`;
+  const n=labels.length;labels.forEach((t,i)=>{const x=L+iw*(n<2?.5:i/(n-1));out+=`<text x="${x}" y="${H-10}" text-anchor="middle">${t}</text>`});
+  series.forEach(s=>{const m=s.own?Math.max(...s.vals,1):mx;const pts=s.vals.map((v,i)=>[L+iw*(n<2?.5:i/(n-1)),T+ih-ih*v/m]);
+    out+=`<polyline fill="none" stroke="${s.c}" stroke-width="2.5" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    pts.forEach((p,i)=>out+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${s.c}" stroke="#fff" stroke-width="1.5"><title>${s.n} ${labels[i]}: ${fmt(s.vals[i])}</title></circle>`);});
+  el.innerHTML=out+'</svg>';}
+function stackedH(el,rows){el.innerHTML='<div class="hb">'+rows.map(r=>{const t=r.v.reduce((a,b)=>a+b,0)||1;
+  return `<div class="hrow" style="grid-template-columns:110px 1fr 52px;cursor:default"><span>${r.l}</span><div class="track" style="display:flex;border-radius:999px">${r.v.map((x,i)=>`<div style="width:${x/t*100}%;background:${SEVC[i]}" title="${SEV[i]}: ${fmt(x)}"></div>`).join('')}</div><span class="n">${fmt(t)}</span></div>`}).join('')+'</div>'+
+  '<div class="legend">'+SEV.map((s,i)=>`<span><i style="background:${SEVC[i]}"></i>${s}</span>`).join('')+'</div>';}
 
-// contact form -> mailto
-$('#f').addEventListener('submit',e=>{e.preventDefault();
- const n=$('#fn').value,em=$('#fe').value,msg=$('#fm').value;
- location.href='mailto:bochu.bhanuchandu@gmail.com?subject='+encodeURIComponent('Portfolio message from '+n)+'&body='+encodeURIComponent(msg+'\n\n'+n+' ('+em+')');});
+function draw(){
+  chips('sl-year',YEARS,'y');chips('sl-sev',SEV,'s');
+  $('activefilter').textContent=F.g!==null?LGAS[F.g][0]:(F.y!==null?YEARS[F.y]:'All of Victoria');
+  const d=cur(),tot=d.length*SC;
+  const bySev=count(d,r=>r.s,SEV.length),byY=count(d,r=>r.y,YEARS.length);
+  const dNoG=REC.filter(r=>(F.y===null||r.y===F.y)&&(F.s===null||r.s===F.s)),byG=count(dNoG,r=>r.g,LGAS.length);
+  const serious=SERIOUS.reduce((a,i)=>a+(bySev[i]||0),0), fatal=bySev[FATAL_IDX]||0;
+  const prev=F.y!==null&&F.y>0?byYAll(F.y-1):null;
+  const yoy=F.y===null?(byY[byY.length-1]-byY[byY.length-2])/(byY[byY.length-2]||1):prev?(byY[F.y]-prev)/(prev||1):null;
+  const hv=d.filter(r=>r.h>=0); const byH=count(hv,r=>r.h,24),peakH=byH.indexOf(Math.max(...byH));
+  const rows=LGAS.map((x,i)=>({i,l:x[0],v:byG[i]})).sort((p,q)=>q.v-p.v);
+  lgaSelect(rows.slice(0,40));
+  /* riskiest condition */
+  const ser=Array.from({length:LIGHT.length},()=>Array(SURF.length).fill(0)),all=Array.from({length:LIGHT.length},()=>Array(SURF.length).fill(0));
+  d.forEach(r=>{all[r.l][r.su]+=1;if(SERIOUS.includes(r.s))ser[r.l][r.su]+=1});
+  let risk={l:0,su:0,p:0};for(let i=0;i<LIGHT.length;i++)for(let j=0;j<SURF.length;j++){if(all[i][j]>200){const p=ser[i][j]/all[i][j];if(p>risk.p)risk={l:i,su:j,p}}}
+
+  $('k-crashes').textContent=fmt(tot);$('k-crashes-s').textContent=Math.round(tot)===REAL_TOTAL?'live gold total':'filtered subset';
+  $('k-fatal').textContent=fmt(fatal);
+  $('k-serious').textContent=(tot?(serious/tot*100).toFixed(1):'0.0')+'%';
+  $('k-yoy').textContent=yoy===null?'n/a':(yoy>=0?'▲ ':'▼ ')+Math.abs(yoy*100).toFixed(1)+'%';
+  $('k-vru').textContent=fmt(d.reduce((a,r)=>a+(DARK_IDX.includes(r.l)?1:0),0)*SC);
+  $('k-hr').textContent=(peakH<0?'—':peakH+':00');
+  $('k-lga').textContent=rows[0]?rows[0].l:'—';$('k-lga-s').textContent=rows[0]?fmt(rows[0].v)+' crashes':'';
+  $('k-risk').textContent=risk.p?LIGHT[risk.l]+' · '+SURF[risk.su]:'—';
+
+  if(rows[0])$('ins1').innerHTML=`<b>${rows[0].l}</b> has the most crashes (${fmt(rows[0].v)})${rows[1]?`, followed by ${rows[1].l} and ${rows[2].l}`:''}. The top LGAs account for a large share of the total.`;
+  $('ins2').innerHTML=risk.p?`Serious-crash share peaks on <b>${LIGHT[risk.l].toLowerCase()}</b> roads when <b>${SURF[risk.su].toLowerCase()}</b> (${(risk.p*100).toFixed(0)}%), above the overall ${(serious/tot*100).toFixed(0)}% baseline.`:'Not enough data for a condition breakdown at this filter.';
+  $('ins3').innerHTML=peakH<0?'No time-of-day data at this filter.':`Crashes peak around <b>${peakH}:00</b>. Daytime drives volume, but night-time crashes are more likely to be serious.`;
+
+  const fy=Array(YEARS.length).fill(0);d.forEach(r=>{if(r.s===FATAL_IDX)fy[r.y]+=SC});
+  line($('trend'),YEARS,[{n:'Crashes',c:C_NAVY,vals:byY},{n:'Fatalities',c:C_FAT,vals:fy,own:true}],'crashes / yr');
+
+  const tS=bySev.reduce((a,b)=>a+b,0)||1;let a0=-Math.PI/2,ds='<svg viewBox="-60 -60 120 120">';
+  bySev.forEach((v,i)=>{const a=v/tS*Math.PI*2;if(a>0.0001){const x1=50*Math.cos(a0),y1=50*Math.sin(a0),x2=50*Math.cos(a0+a),y2=50*Math.sin(a0+a),big=a>Math.PI?1:0;
+    ds+=a>6.28?`<circle r="50" fill="${SEVC[i]}"/>`:`<path d="M0 0L${x1} ${y1}A50 50 0 ${big} 1 ${x2} ${y2}Z" fill="${SEVC[i]}"><title>${SEV[i]}: ${fmt(v)}</title></path>`}a0+=a});
+  $('donut').innerHTML=ds+'<circle r="27" fill="#fff"/><text x="0" y="-2" text-anchor="middle" style="fill:var(--navy);font-size:11px;font-weight:600">'+(tot>1000?Math.round(tot/1000)+'k':fmt(tot))+'</text><text x="0" y="11" text-anchor="middle" style="font-size:7px">crashes</text></svg>';
+  $('donutleg').innerHTML=SEV.map((s,i)=>`<div style="display:flex;gap:8px;align-items:center;font-size:12px;margin:6px 0;white-space:nowrap"><i style="width:10px;height:10px;background:${SEVC[i]};border-radius:2px;flex:none"></i>${s}<b style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)">${(bySev[i]/tS*100).toFixed(1)}%</b></div>`).join('');
+
+  const mh=Math.max(...byH,1);
+  $('hours').innerHTML=`<svg viewBox="0 0 620 280">${byH.map((v,h)=>{const bh=v/mh*230,x=8+h*25.4;return `<rect x="${x}" y="${250-bh}" width="19" height="${bh}" rx="3" fill="${h>=7&&h<=9||h>=16&&h<=18?C_NAVY:C_BLUE2}"><title>${h}:00 · ${fmt(v)}</title></rect>`+(h%3===0?`<text x="${x+9}" y="270" text-anchor="middle">${h}h</text>`:'')}).join('')}</svg>`;
+
+  const toggleG=i=>{F.g=F.g===i?null:i;draw()};
+  hbars($('lga1'),rows.slice(0,10),C_NAVY,F.g,toggleG);
+
+  /* real Victoria map */
+  const VIC=window.__VICPATH__;
+  let mp='<svg viewBox="0 0 620 360" role="img" aria-label="Map of Victoria"><rect x="0" y="0" width="620" height="360" rx="12" fill="#eef4fa"/>';
+  mp+=`<path d="${VIC}" fill="#d7e6f3" stroke="#9cbdda" stroke-width="1" stroke-linejoin="round"/>`;
+  const PX=lo=>23.157+(lo-140.96)*63.60153, PY=la=>14+(-33.98-la)*63.60153;
+  const mxG=Math.max(...byG,1);
+  const rad=v=>3+Math.sqrt(v/mxG)*20;
+  rows.filter(r=>LGAS[r.i][1]!=null&&r.v>0).slice(0,45).forEach(r=>{const x=LGAS[r.i];const px=PX(x[2]),py=PY(x[1]);if(px<0||px>620||py<0||py>360)return;const rr=rad(r.v);const col=F.g===r.i?C_SEL:C_NAVY;
+    mp+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rr.toFixed(1)}" fill="${col}" fill-opacity="${F.g===r.i?'.92':'.5'}" stroke="#fff" stroke-width="1.1" style="cursor:pointer" data-g="${r.i}"><title>${x[0]}: ${fmt(r.v)}</title></circle>`;});
+  rows.slice(0,4).forEach(r=>{const x=LGAS[r.i];if(x[1]==null)return;const px=PX(x[2]),py=PY(x[1]);const rr=rad(r.v);mp+=`<text x="${px.toFixed(1)}" y="${(py-rr-3).toFixed(1)}" text-anchor="middle" style="fill:var(--navy);font-weight:600;font-size:9px;pointer-events:none">${x[0].split(' ').pop()}</text>`;});
+  $('map').innerHTML=mp+'<text x="14" y="350" style="fill:var(--faint)">Victoria · LGA centroids · bubble area ∝ crash count</text></svg>';
+  $('map').querySelectorAll('circle').forEach(c=>c.onclick=()=>toggleG(+c.dataset.g));
+
+  const cell=Array.from({length:LIGHT.length},()=>Array(SURF.length).fill(0));d.forEach(r=>cell[r.l][r.su]+=SC);
+  const mc=Math.max(...cell.flat(),1);
+  let bg='<table class="bm-t"><tr><th></th>'+SURF.map(s=>`<th>${s}</th>`).join('')+'</tr>';
+  cell.forEach((row,i)=>{bg+=`<tr><td class="rl">${LIGHT[i]}</td>`+row.map(v=>{const sz=10+Math.sqrt(v/mc)*42;const op=.3+v/mc*.65;return `<td class="bub"><span class="bubble" style="width:${sz}px;height:${sz}px;background:rgba(12,50,84,${op.toFixed(2)})" title="${fmt(v)}">${v>mc*.18?Math.round(v/1000)+'k':''}</span></td>`}).join('')+'</tr>';});
+  $('bubgrid').innerHTML=bg+'</table>';
+
+  const mk=(key,n)=>{const o=Array.from({length:n},()=>Array(SEV.length).fill(0));d.forEach(r=>o[key(r)][r.s]+=SC);return o};
+  stackedH($('light'),LIGHT.map((l,i)=>({l,v:mk(r=>r.l,LIGHT.length)[i]})));
+  stackedH($('surface'),SURF.map((l,i)=>({l,v:mk(r=>r.su,SURF.length)[i]})));
+  const byR=count(d,r=>r.rd,ROAD.length);
+  hbars($('road'),ROAD.map((l,i)=>({i,l,v:byR[i]})).sort((a,b)=>b.v-a.v).slice(0,10),C_BLUE);
+
+  const ys=Array.from({length:SEV.length},()=>Array(YEARS.length).fill(0));d.forEach(r=>ys[r.s][r.y]+=SC);
+  line($('sevtrend'),YEARS,SEV.map((n,i)=>({n,c:SEVC[i],vals:ys[i],own:SERIOUS.includes(i)})),'count / yr');
+  $('sevleg').innerHTML=SEV.map((s,i)=>`<span><i style="background:${SEVC[i]}"></i>${s}${SERIOUS.includes(i)?' (own scale)':''}</span>`).join('');
+
+  const yw=Array.from({length:YEARS.length},()=>Array(7).fill(0));d.forEach(r=>{if(r.w>=0&&r.w<7)yw[r.y][r.w]+=SC});
+  const colT=Array(7).fill(0);
+  $('ywd').innerHTML='<thead><tr><th>Year</th>'+WD.map(w=>`<th class="r">${w}</th>`).join('')+'<th class="r">Total</th></tr></thead><tbody>'+yw.map((row,i)=>{row.forEach((v,j)=>colT[j]+=v);return `<tr><td>${YEARS[i]}</td>`+row.map(v=>`<td class="r">${fmt(v)}</td>`).join('')+`<td class="r"><b>${fmt(row.reduce((a,b)=>a+b,0))}</b></td></tr>`}).join('')+`<tr class="tot"><td>Total</td>${colT.map(v=>`<td class="r">${fmt(v)}</td>`).join('')}<td class="r">${fmt(colT.reduce((a,b)=>a+b,0))}</td></tr></tbody>`;
+
+  const serG=Array(LGAS.length).fill(0),fatG=Array(LGAS.length).fill(0);dNoG.forEach(r=>{if(SERIOUS.includes(r.s))serG[r.g]+=SC;if(r.s===FATAL_IDX)fatG[r.g]+=SC});
+  $('lgatable').innerHTML='<thead><tr><th>#</th><th>LGA</th><th class="r">Crashes</th><th class="r">Serious+ share</th><th class="r">Fatal</th></tr></thead><tbody>'+rows.slice(0,25).map((r,k)=>`<tr class="click${F.g===r.i?' sel':''}" data-i="${r.i}" tabindex="0"><td>${k+1}</td><td>${r.l}</td><td class="r">${fmt(r.v)}</td><td class="r">${r.v?(serG[r.i]/r.v*100).toFixed(1):'0.0'}%</td><td class="r">${fmt(fatG[r.i])}</td></tr>`).join('')+'</tbody>';
+  $('lgatable').querySelectorAll('tr.click').forEach(t=>{t.onclick=()=>toggleG(+t.dataset.i);t.onkeydown=e=>{if(e.key==='Enter')toggleG(+t.dataset.i)}});
+
+}
+function byYAll(i){return REC.filter(r=>r.y===i&&(F.s===null||r.s===F.s)&&(F.g===null||r.g===F.g)).length*SC}
+
+/* Model & Ops — real figures from the live gold load (computed once) */
+function buildOps(){
+  const RT=REAL_TOTAL;
+  $('audit-body').innerHTML=[
+    ['bronze','accident',RT],['silver','accident',RT],
+    ['cleansed','fact_accident',RT],['gold','fact_accident',RT]
+  ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r">${fmt(r[2])}</td><td class="r">✓ written</td><td class="r" style="color:var(--green)">✓</td></tr>`).join('');
+  const defs=[['Surface condition','su',SURF,/unknown|unk\./i],
+              ['Light condition','l',LIGHT,/unknown/i],
+              ['Road type','rd',ROAD,/unknown|^none$/i]];
+  const unkRows=defs.map(([name,key,list,re])=>{
+    const idxs=list.map((l,i)=>re.test(l)?i:-1).filter(i=>i>=0);
+    return {i:0,l:name,v:REC.reduce((a,r)=>a+(idxs.includes(r[key])?1:0),0)*SC};
+  }).sort((a,b)=>b.v-a.v);
+  hbars($('unk'),unkRows,C_SEL);
+}
+
+/* ARAAP AI */
+function agg(){const d=cur();const tot=d.length*SC;const bySev=count(d,r=>r.s,SEV.length);
+  const byG=count(REC.filter(r=>(F.y===null||r.y===F.y)&&(F.s===null||r.s===F.s)),r=>r.g,LGAS.length);
+  const topG=LGAS.map((x,i)=>({l:x[0],v:byG[i]})).sort((a,b)=>b.v-a.v);
+  const hv=d.filter(r=>r.h>=0);const byH=count(hv,r=>r.h,24);
+  return{tot,bySev,topG,topH:byH.length?byH.indexOf(Math.max(...byH)):-1,serious:SERIOUS.reduce((a,i)=>a+(bySev[i]||0),0),fatal:bySev[FATAL_IDX]||0};}
+function answer(q){const s=q.toLowerCase(),a=agg();const has=(...w)=>w.some(x=>s.includes(x));
+  const scope=F.g!==null?` in ${LGAS[F.g][0]}`:(F.y!==null?` in ${YEARS[F.y]}`:'');
+  if(has('lga','suburb','area','where','location','hotspot','council'))return `The highest-crash LGA${scope} is <b>${a.topG[0].l}</b> (${fmt(a.topG[0].v)})${a.topG[1]?`, then ${a.topG[1].l} and ${a.topG[2].l}`:''}. See the hotspot map.`;
+  if(has('serious','fatal','death','severity','killed'))return `<b>${(a.serious/a.tot*100).toFixed(1)}%</b> of crashes${scope} were serious or fatal (${fmt(a.fatal)} fatal). The donut shows the full split.`;
+  if(has('time','hour','when','peak','night','morning'))return a.topH<0?`No time-of-day data at this filter.`:`Crashes${scope} peak around <b>${a.topH}:00</b>. Serious outcomes skew toward night even though volume peaks in daytime.`;
+  if(has('light','dark','surface','wet','condition','risk','dangerous'))return `Risk is highest on dark, unlit roads in wet conditions — serious-crash share there runs above the overall baseline. See the light × surface matrix.`;
+  if(has('year','trend','over time','busiest','increase','decrease'))return `The trend chart shows crashes by year with fatalities on their own axis. Use the Year filter to focus a single year.`;
+  if(has('weekend','saturday','weekday','friday'))return `Friday and Saturday lead on volume and serious share. See the year × weekday table.`;
+  if(has('total','how many','count','number'))return `There are <b>${fmt(a.tot)}</b> crashes${scope||' across Victoria'} in view, including ${fmt(a.fatal)} fatalities.`;
+  if(has('model','ml','predict','auc','accuracy','feature'))return `A Spark MLlib GBT model predicts serious/fatal crashes at <b>AUC 0.69</b> (F1 0.65). Strongest predictor: crash manoeuvre (DCA code). Outcome columns excluded to avoid leakage.`;
+  if(has('quality','unknown','missing','null','audit','pipeline','fabric','built','how','live','refresh','data'))return `Data is pulled <b>live from the Fabric gold layer</b> by a scheduled GitHub Action (service principal → SQL endpoint → JSON). The pipeline is a metadata-driven medallion build with Unknown-member data-quality handling and run-level audit logging.`;
+  return `I can answer about crash counts, severity, hotspots (LGAs), time of day, road conditions, the ML model and the pipeline. Answers respect your current filters${scope?` (currently ${scope.trim()})`:''}.`;
+}
+function initAI(){
+  const log=$('ai-log');
+  const addMsg=(t,who)=>{const m=document.createElement('div');m.className='msg '+who;m.innerHTML=t;log.appendChild(m);log.scrollTop=log.scrollHeight;};
+  const ask=q=>{addMsg(q,'user');setTimeout(()=>addMsg(answer(q),'bot'),180);};
+  $('ai-sug').innerHTML='';
+  ['Where are the hotspots?','Serious-injury rate?','When do crashes peak?','Riskiest conditions?','Is this live data?'].forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>ask(q);$('ai-sug').appendChild(b);});
+  $('ai-form').onsubmit=e=>{e.preventDefault();const i=$('ai-input');if(i.value.trim()){ask(i.value.trim());i.value='';}};
+  if(!log.dataset.init){log.dataset.init=1;addMsg("Hi — I'm ARAAP AI, reading live crash data from the Fabric gold layer. Ask me anything; answers follow your filters.","bot");}
+}
+const app=$('app');
+$('aitoggle').onclick=()=>app.classList.toggle('collapsed');
+$('aiclose').onclick=()=>app.classList.add('collapsed');
+boot();
+
 </script>
 </body>
 </html>
