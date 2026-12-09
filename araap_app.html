@@ -425,8 +425,10 @@ function byYAll(i){return REC.filter(r=>r.y===i&&(F.s===null||r.s===F.s)&&(F.g==
 function initMap(){
   if(MAP||typeof L==='undefined')return;
   MAP=L.map('map',{zoomControl:true,scrollWheelZoom:false,attributionControl:true,preferCanvas:true}).setView([-36.9,144.6],6);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
-    attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:14}).addTo(MAP);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{
+    attribution:'Tiles © Esri',maxZoom:16}).addTo(MAP);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{
+    maxZoom:16}).addTo(MAP);
   MLAYER=L.layerGroup().addTo(MAP);
   setTimeout(()=>MAP.invalidateSize(),200);
 }
