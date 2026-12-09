@@ -10,10 +10,9 @@ const pool = await new sql.ConnectionPool({
   port: 1433,
   database: SQL_DB,
   options: {
-    encrypt: true,
+    encrypt: 'strict',          // TDS 8.0 — Fabric's SQL endpoint resets TDS 7.4 TLS handshakes from external hosts
     trustServerCertificate: false,
-    enableArithAbort: true,
-    cryptoCredentialsDetails: { minVersion: 'TLSv1.2' }
+    enableArithAbort: true
   },
   authentication: {
     type: 'azure-active-directory-service-principal-secret',
