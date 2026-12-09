@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
 :root{
   --bg:#f3f6f9; --panel:#ffffff; --panel2:#f1f4f8; --inset:#f7f9fc;
@@ -94,11 +96,15 @@ svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
 .fill{height:100%;border-radius:999px;transition:width .5s}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;margin-top:10px;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.donutwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.donutwrap>#donut{width:140px;flex:none}
+.donutwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:center;min-height:300px}
+.donutwrap>#donut{width:210px;flex:none}
+.donutwrap>#donutleg{flex:1;min-width:150px}
 .cap{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:10px;line-height:1.5}
 
 /* map */
+#map{height:460px;border-radius:12px;overflow:hidden;background:#eef4fa;z-index:1}
+#map .leaflet-container{font-family:var(--sans)}
+.leaflet-control-attribution{font-size:9px!important}
 .maphead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .maplegend{font-family:var(--mono);font-size:10px;color:var(--faint);display:flex;align-items:center;gap:6px}
 .maplegend .bar{width:80px;height:8px;border-radius:999px;background:linear-gradient(90deg,#dbe6f1,var(--blue),var(--navy))}
@@ -106,10 +112,11 @@ svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
 /* bubble matrix */
 .bm{overflow-x:auto}
 table.bm-t{border-collapse:collapse;font-size:11.5px;min-width:100%}
-table.bm-t th{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:500;padding:4px 8px;text-align:center}
-table.bm-t td.rl{text-align:right;color:var(--muted);padding-right:10px;white-space:nowrap}
-table.bm-t td.bub{text-align:center;padding:5px}
-.bubble{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:600}
+table.bm-t th{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:500;padding:4px 6px;text-align:center}
+table.bm-t td.rl{text-align:right;color:var(--muted);padding-right:10px;white-space:nowrap;font-size:11.5px}
+table.bm-t td.hm{padding:3px}
+.sq{min-width:62px;height:44px;border-radius:7px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:600;transition:transform .12s}
+.sq:hover{transform:scale(1.06)}
 
 /* tables */
 .scroll{overflow-x:auto}
@@ -222,7 +229,7 @@ table.dt tr.tot td{font-weight:700;border-top:2px solid var(--navy);background:#
       <!-- CONDITIONS -->
       <div class="grid" style="margin-top:14px" id="conditions">
         <div class="card c5"><h3>Top 10 LGAs by crashes</h3><div class="src">mart.hotspots · click to drill through</div><div class="hb" id="lga1"></div></div>
-        <div class="card c7"><h3>Crashes by light × surface condition</h3><div class="src">mart.risk_by_conditions · bubble area ∝ count</div>
+        <div class="card c7"><h3>Crashes by light × surface condition</h3><div class="src">mart.risk_by_conditions · cell shade ∝ volume · label = % of all crashes</div>
           <div class="bm" id="bubgrid"></div>
           <div class="cap">Dark, unlit roads in wet conditions carry the highest serious-crash share.</div></div>
       </div>
@@ -276,6 +283,7 @@ window.__VICPATH__="M288.5 294.5 L286.2 295.3 L285.0 296.7 L283.3 297.0 L281.7 2
 /* ===== ARAAP — live data from data/crashes.json (refreshed by the GitHub Action) ===== */
 let REC=[], SEV=[], SEVC=[], LIGHT=[], SURF=[], ROAD=[], LGAS=[], YEARS=[], REAL_TOTAL=0, SC=1;
 let FATAL_IDX=0, SERIOUS=[], DARK_IDX=[], WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let MAP=null, MLAYER=null;
 const C_NAVY='#0c3254',C_FAT='#c0392b',C_BLUE='#2f7cbf',C_SEL='#c58a1a',C_BLUE2='#7bb0dd';
 const F={y:null,s:null,g:null};
 const fmt=n=>Math.round(n).toLocaleString('en-AU');
@@ -296,7 +304,7 @@ async function boot(){
     DARK_IDX=LIGHT.map((l,i)=>/dark/i.test(l)?i:-1).filter(i=>i>=0);
     if($('foot-total'))$('foot-total').textContent=fmt(REAL_TOTAL);
     if($('foot-years'))$('foot-years').textContent=YEARS.length?`${YEARS[0]}–${YEARS[YEARS.length-1]}`:'—';
-    buildOps();
+    buildOps(); initMap();
     $('reset').onclick=()=>{F.y=F.s=F.g=null;draw()};
     draw(); initAI();
   }catch(e){
@@ -375,23 +383,21 @@ function draw(){
   const toggleG=i=>{F.g=F.g===i?null:i;draw()};
   hbars($('lga1'),rows.slice(0,10),C_NAVY,F.g,toggleG);
 
-  /* real Victoria map */
-  const VIC=window.__VICPATH__;
-  let mp='<svg viewBox="0 0 620 360" role="img" aria-label="Map of Victoria"><rect x="0" y="0" width="620" height="360" rx="12" fill="#eef4fa"/>';
-  mp+=`<path d="${VIC}" fill="#d7e6f3" stroke="#9cbdda" stroke-width="1" stroke-linejoin="round"/>`;
-  const PX=lo=>23.157+(lo-140.96)*63.60153, PY=la=>14+(-33.98-la)*63.60153;
-  const mxG=Math.max(...byG,1);
-  const rad=v=>3+Math.sqrt(v/mxG)*20;
-  rows.filter(r=>LGAS[r.i][1]!=null&&r.v>0).slice(0,45).forEach(r=>{const x=LGAS[r.i];const px=PX(x[2]),py=PY(x[1]);if(px<0||px>620||py<0||py>360)return;const rr=rad(r.v);const col=F.g===r.i?C_SEL:C_NAVY;
-    mp+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rr.toFixed(1)}" fill="${col}" fill-opacity="${F.g===r.i?'.92':'.5'}" stroke="#fff" stroke-width="1.1" style="cursor:pointer" data-g="${r.i}"><title>${x[0]}: ${fmt(r.v)}</title></circle>`;});
-  rows.slice(0,4).forEach(r=>{const x=LGAS[r.i];if(x[1]==null)return;const px=PX(x[2]),py=PY(x[1]);const rr=rad(r.v);mp+=`<text x="${px.toFixed(1)}" y="${(py-rr-3).toFixed(1)}" text-anchor="middle" style="fill:var(--navy);font-weight:600;font-size:9px;pointer-events:none">${x[0].split(' ').pop()}</text>`;});
-  $('map').innerHTML=mp+'<text x="14" y="350" style="fill:var(--faint)">Victoria · LGA centroids · bubble area ∝ crash count</text></svg>';
-  $('map').querySelectorAll('circle').forEach(c=>c.onclick=()=>toggleG(+c.dataset.g));
+  /* real tile map — bubbles ∝ crash count */
+  if(MLAYER){MAP.invalidateSize();MLAYER.clearLayers();const mxG=Math.max(...byG,1);
+    rows.filter(r=>LGAS[r.i][1]!=null&&r.v>0).slice(0,60).forEach(r=>{const x=LGAS[r.i];const sel=F.g===r.i;const rr=5+Math.sqrt(r.v/mxG)*20;
+      const m=L.circleMarker([x[1],x[2]],{radius:rr,color:'#fff',weight:1.1,fillColor:sel?C_SEL:C_NAVY,fillOpacity:sel?.9:.55});
+      m.bindTooltip(`<b>${x[0]}</b><br>${fmt(r.v)} crashes`,{direction:'top'});
+      m.on('click',()=>toggleG(r.i));MLAYER.addLayer(m);});
+  }
 
+  /* light × surface — colored square heatmap with % of total */
   const cell=Array.from({length:LIGHT.length},()=>Array(SURF.length).fill(0));d.forEach(r=>cell[r.l][r.su]+=SC);
-  const mc=Math.max(...cell.flat(),1);
+  const flat=cell.flat(),mc=Math.max(...flat,1),grand=flat.reduce((a,b)=>a+b,0)||1;
   let bg='<table class="bm-t"><tr><th></th>'+SURF.map(s=>`<th>${s}</th>`).join('')+'</tr>';
-  cell.forEach((row,i)=>{bg+=`<tr><td class="rl">${LIGHT[i]}</td>`+row.map(v=>{const sz=10+Math.sqrt(v/mc)*42;const op=.3+v/mc*.65;return `<td class="bub"><span class="bubble" style="width:${sz}px;height:${sz}px;background:rgba(12,50,84,${op.toFixed(2)})" title="${fmt(v)}">${v>mc*.18?Math.round(v/1000)+'k':''}</span></td>`}).join('')+'</tr>';});
+  cell.forEach((row,i)=>{bg+=`<tr><td class="rl">${LIGHT[i]}</td>`+row.map((v,j)=>{const t=Math.sqrt(v/mc);const pct=v/grand*100;
+    const lbl=pct>=0.1?pct.toFixed(1)+'%':(v>0?'·':'');
+    return `<td class="hm"><div class="sq" style="background:rgba(12,50,84,${(0.05+t*0.93).toFixed(2)});color:${t>0.5?'#fff':'#16222e'}" title="${LIGHT[i]} · ${SURF[j]}: ${fmt(v)} (${pct.toFixed(2)}%)">${lbl}</div></td>`}).join('')+'</tr>';});
   $('bubgrid').innerHTML=bg+'</table>';
 
   const mk=(key,n)=>{const o=Array.from({length:n},()=>Array(SEV.length).fill(0));d.forEach(r=>o[key(r)][r.s]+=SC);return o};
@@ -409,11 +415,21 @@ function draw(){
   $('ywd').innerHTML='<thead><tr><th>Year</th>'+WD.map(w=>`<th class="r">${w}</th>`).join('')+'<th class="r">Total</th></tr></thead><tbody>'+yw.map((row,i)=>{row.forEach((v,j)=>colT[j]+=v);return `<tr><td>${YEARS[i]}</td>`+row.map(v=>`<td class="r">${fmt(v)}</td>`).join('')+`<td class="r"><b>${fmt(row.reduce((a,b)=>a+b,0))}</b></td></tr>`}).join('')+`<tr class="tot"><td>Total</td>${colT.map(v=>`<td class="r">${fmt(v)}</td>`).join('')}<td class="r">${fmt(colT.reduce((a,b)=>a+b,0))}</td></tr></tbody>`;
 
   const serG=Array(LGAS.length).fill(0),fatG=Array(LGAS.length).fill(0);dNoG.forEach(r=>{if(SERIOUS.includes(r.s))serG[r.g]+=SC;if(r.s===FATAL_IDX)fatG[r.g]+=SC});
-  $('lgatable').innerHTML='<thead><tr><th>#</th><th>LGA</th><th class="r">Crashes</th><th class="r">Serious+ share</th><th class="r">Fatal</th></tr></thead><tbody>'+rows.slice(0,25).map((r,k)=>`<tr class="click${F.g===r.i?' sel':''}" data-i="${r.i}" tabindex="0"><td>${k+1}</td><td>${r.l}</td><td class="r">${fmt(r.v)}</td><td class="r">${r.v?(serG[r.i]/r.v*100).toFixed(1):'0.0'}%</td><td class="r">${fmt(fatG[r.i])}</td></tr>`).join('')+'</tbody>';
+  $('lgatable').innerHTML='<thead><tr><th>#</th><th>LGA</th><th class="r">Crashes</th><th class="r">Serious+ share</th><th class="r">Fatal</th></tr></thead><tbody>'+rows.slice(0,10).map((r,k)=>`<tr class="click${F.g===r.i?' sel':''}" data-i="${r.i}" tabindex="0"><td>${k+1}</td><td>${r.l}</td><td class="r">${fmt(r.v)}</td><td class="r">${r.v?(serG[r.i]/r.v*100).toFixed(1):'0.0'}%</td><td class="r">${fmt(fatG[r.i])}</td></tr>`).join('')+'</tbody>';
   $('lgatable').querySelectorAll('tr.click').forEach(t=>{t.onclick=()=>toggleG(+t.dataset.i);t.onkeydown=e=>{if(e.key==='Enter')toggleG(+t.dataset.i)}});
 
 }
 function byYAll(i){return REC.filter(r=>r.y===i&&(F.s===null||r.s===F.s)&&(F.g===null||r.g===F.g)).length*SC}
+
+/* Leaflet tile map over Victoria */
+function initMap(){
+  if(MAP||typeof L==='undefined')return;
+  MAP=L.map('map',{zoomControl:true,scrollWheelZoom:false,attributionControl:true,preferCanvas:true}).setView([-36.9,144.6],6);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
+    attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:14}).addTo(MAP);
+  MLAYER=L.layerGroup().addTo(MAP);
+  setTimeout(()=>MAP.invalidateSize(),200);
+}
 
 /* Model & Ops — real figures from the live gold load (computed once) */
 function buildOps(){
