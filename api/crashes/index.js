@@ -21,9 +21,13 @@ module.exports = async function (context, req) {
     // 2) connect to the Fabric SQL analytics endpoint
     const pool = await new sql.ConnectionPool({
       server: process.env.SQL_SERVER,          // oq6cq4...datawarehouse.fabric.microsoft.com
+      port: 1433,
       database: process.env.SQL_DB,            // your lakehouse name, e.g. Raw_crash_data
       options: { encrypt: true, trustServerCertificate: false, enableArithAbort: true },
-      authentication: { type: 'azure-active-directory-access-token', options: { token } }
+      authentication: { type: 'azure-active-directory-access-token', options: { token } },
+      connectionTimeout: 30000,
+      requestTimeout: 180000,
+      pool: { max: 2, min: 0, idleTimeoutMillis: 30000 }
     }).connect();
 
     // 3) one query: slim per-crash row with dimension values
