@@ -3,11 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Bhanuchandu Bochu — Data Engineer in Melbourne. ETL pipelines with dbt and Airflow, PostgreSQL data modelling, AWS and Azure certified.">
-<meta property="og:title" content="Bhanuchandu Bochu — Data Engineer">
-<meta property="og:description" content="ETL pipelines, data modelling and cloud analytics projects. Melbourne, Australia.">
+<meta name="description" content="Bhanuchandu Bochu — Data Engineer &amp; Analyst in Melbourne. ETL pipelines on Microsoft Fabric, dimensional data modelling, Power BI analytics. AWS and Azure certified.">
+<meta property="og:title" content="Bhanuchandu Bochu — Data Engineer &amp; Analyst">
+<meta property="og:description" content="ETL pipelines, data modelling and analytics projects. Melbourne, Australia.">
 <meta property="og:type" content="website">
-<title>Bhanuchandu Bochu — Data Engineer</title>
+<!-- Once the site is online, change og-image.png to its full address, e.g. https://bhanumad.github.io/og-image.png -->
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Bhanuchandu Bochu — Data Engineer &amp; Analyst</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -54,11 +59,12 @@ h1 .hl2{background:var(--lime);padding:0 .12em;border-radius:.14em;display:inlin
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:38px}
 .chip{font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:#fff;transition:transform .2s}
 .chip:hover{transform:translateY(-3px) rotate(-2deg)}
-.chip:nth-child(1){background:var(--lime)}.chip:nth-child(2){background:var(--pink)}.chip:nth-child(3){background:var(--sky)}.chip:nth-child(4){background:var(--amber)}.chip:nth-child(5){background:#fff}
-.stats{display:flex;flex-wrap:wrap;gap:14px}
-.stat{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 20px;box-shadow:4px 4px 0 var(--line)}
-.stat b{display:block;font-size:34px;line-height:1;letter-spacing:-.02em}
-.stat span{font-family:var(--mono);font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.chip:nth-child(1){background:var(--lime)}.chip:nth-child(2){background:var(--pink)}.chip:nth-child(3){background:var(--sky)}.chip:nth-child(4){background:var(--amber)}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.btn{font-weight:800;font-size:16px;text-decoration:none;background:var(--ink);color:#fff;border:2px solid var(--line);border-radius:999px;padding:13px 24px;box-shadow:4px 4px 0 var(--violet);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--violet)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:4px 4px 0 var(--line)}
+.btn.ghost:hover{box-shadow:6px 6px 0 var(--line)}
 
 /* SECTIONS */
 section{padding:100px 0;position:relative}
@@ -188,6 +194,10 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .facts b{font-family:var(--mono);font-size:13px;background:var(--lime);border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:500}
 .sheet ul{padding-left:20px;display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
 .sheet li{color:#3b362f}
+.sheet .intro{font-size:18px;line-height:1.5;margin-bottom:14px}
+.sheet .scale{font-family:var(--mono);font-size:13px;background:var(--lime);border:2px solid var(--line);border-radius:12px;padding:8px 14px;display:inline-block;margin-bottom:22px}
+.sheet .skl{font-size:15px;color:var(--ink2);margin-bottom:16px}
+.sheet .skl b,.sheet .scale b{color:var(--ink)}
 .stack{display:flex;flex-wrap:wrap;gap:7px}
 .stack span{font-family:var(--mono);font-size:12px;border:2px solid var(--line);border-radius:8px;padding:3px 10px;background:#fff}
 .gh{display:inline-block;margin-top:20px;font-weight:800;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px}
@@ -223,16 +233,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 <header class="hero" id="top">
   <div class="blob b1" data-s="22"></div><div class="blob b2" data-s="-30"></div><div class="blob b3" data-s="14"></div>
   <div class="wrap">
-    <div class="kicker"><i></i>Melbourne, Australia</div>
+    <div class="kicker"><i></i>Data Engineer &amp; Analyst · Melbourne, Australia</div>
     <h1>Hi <span class="wave">👋</span> I'm Bhanu. I turn <span class="hl">data</span> into <span class="hl2">systems</span>.</h1>
-    <p class="lead">Data engineer with a <strong>Master of Data Science from RMIT</strong>. I build ETL pipelines, data models and BI solutions on real data, and I'm <strong>AWS and Azure certified</strong>.</p>
-    <div class="chips"><span class="chip">ETL / ELT</span><span class="chip">dbt &amp; Airflow</span><span class="chip">Data modelling</span><span class="chip">AWS &amp; Azure</span><span class="chip">BI dashboards</span></div>
-    <div class="stats">
-      <div class="stat"><b data-n="189">0</b><span>K crash records piped</span></div>
-      <div class="stat"><b data-n="792">0</b><span>Real calls processed</span></div>
-      <div class="stat"><b data-n="139">0</b><span>K word-level records</span></div>
-      <div class="stat"><b data-n="3">0</b><span>Cloud certifications</span></div>
-    </div>
+    <p class="lead">Data engineer and analyst with a <strong>Master of Data Science from RMIT</strong>. I build ETL pipelines and data models, then turn the data into analysis and dashboards people can act on. I'm <strong>AWS and Azure certified</strong>.</p>
+    <div class="chips"><span class="chip">ETL / ELT</span><span class="chip">Data analysis</span><span class="chip">Data modelling</span><span class="chip">Power BI dashboards</span><span class="chip">SQL &amp; Python</span><span class="chip">AWS &amp; Azure</span><span class="chip">dbt &amp; Airflow</span></div>
+    <div class="acts"><a class="btn" href="Bhanuchandu_Bochu_Resume.pdf" download>Download resume ↓</a><a class="btn ghost" href="#projects">See my projects</a></div>
   </div>
 </header>
 
@@ -245,32 +250,32 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
     <div class="grid">
 <button class="card big reveal" data-p="araap">
         <div class="thumb t-etl"><div class="flow"><div class="zn">BRONZE</div><div class="ar"></div><div class="zn">SILVER</div><div class="ar"></div><div class="zn win">GOLD</div></div></div>
-        <div class="body"><span class="tag">Data engineering · Microsoft Fabric · 2026</span><h3>ARAAP: Accident Risk Analytics Platform</h3><p>A metadata-driven medallion lakehouse that turns 189K Victorian road crash records into a star schema, a severity model and a Power BI dashboard.</p><span class="more">Read the case</span></div>
+        <div class="body"><span class="tag">Data engineering · Microsoft Fabric · 2026</span><h3>ARAAP: Accident Risk Analytics Platform</h3><p>An end-to-end cloud data platform that turns Victoria's public road-crash data into decision-ready road-safety insight, built solo from raw ingestion to dashboard.</p><span class="more">Read the case</span></div>
       </button>
 
       <button class="card reveal" data-p="aws">
         <div class="thumb t-aws"><div class="blk">EC2</div><div class="blk">ECS Fargate</div><div class="blk win">Lambda ✓</div></div>
-        <div class="body"><span class="tag">Solo · Cloud · 2026</span><h3>AWS Music Platform</h3><p>Three AWS architectures, benchmarked on 8 factors.</p><span class="more">Read the case</span></div>
+        <div class="body"><span class="tag">Solo · Cloud · 2026</span><h3>AWS Music Platform</h3><p>One backend on EC2, ECS Fargate and Lambda, compared head to head.</p><span class="more">Read the case</span></div>
       </button>
 
       <button class="card big reveal" data-p="voice">
         <div class="thumb t-voice"><div class="bars"><i style="animation-delay:0s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.25s"></i><i style="animation-delay:.05s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.08s"></i><i style="animation-delay:.28s"></i><i style="animation-delay:.18s"></i></div></div>
-        <div class="body"><span class="tag">Industry partner · Heya AI × RMIT · 2026</span><h3>Voice AI Analytics Platform</h3><p>GPU audio pipeline, RAG agent and live dashboard on real call data from two Australian businesses.</p><span class="more">Read the case</span></div>
+        <div class="body"><span class="tag">Industry partner · Heya AI × RMIT · 2026</span><h3>Voice AI Analytics Platform</h3><p>GPU audio pipeline, RAG agent and live dashboard on real call data from Australian businesses.</p><span class="more">Read the case</span></div>
       </button>
 
       <button class="card reveal" data-p="gold">
         <div class="thumb t-gold"><svg viewBox="0 0 300 140" fill="none" stroke-width="5" stroke-linecap="round"><path d="M8 110 C40 100 60 60 100 70 S160 120 200 70 S260 20 292 34" stroke="#14110F"/><path d="M8 90 C50 120 70 80 110 96 S170 40 210 60 S262 90 292 56" stroke="#fff"/></svg></div>
-        <div class="body"><span class="tag">Time series · R · 2025</span><h3>Gold vs Bitcoin</h3><p>Seven years, and a rolling window that shows what r = 0.83 hides.</p><span class="more">Read the case</span></div>
+        <div class="body"><span class="tag">Time series analysis · R · 2025</span><h3>Gold vs Bitcoin</h3><p>A rolling correlation that shows what a single headline correlation hides.</p><span class="more">Read the case</span></div>
       </button>
 
       <button class="card half reveal" data-p="scams">
         <div class="thumb t-scam"><i style="height:32%"></i><i style="height:48%;animation-delay:.1s"></i><i style="height:26%;animation-delay:.2s"></i><i style="height:88%;animation-delay:.3s"></i><i style="height:40%;animation-delay:.4s"></i><i style="height:58%;animation-delay:.5s"></i></div>
-        <div class="body"><span class="tag">Statistics · R · 2025</span><h3>Online Scams in Australia</h3><p>Investment scams top the loss table at $60M+.</p><span class="more">Read the case</span></div>
+        <div class="body"><span class="tag">Data analysis · R · 2025</span><h3>Online Scams in Australia</h3><p>Which scams cost Australians the most, and which age groups lose out.</p><span class="more">Read the case</span></div>
       </button>
 
       <button class="card half reveal" data-p="mining">
         <div class="thumb t-mine"><svg viewBox="0 0 240 140"><g class="c1" fill="#6C47FF"><circle cx="62" cy="52" r="9"/><circle cx="82" cy="70" r="9"/><circle cx="52" cy="78" r="9"/></g><g class="c2" fill="#FF5A4E"><circle cx="160" cy="40" r="9"/><circle cx="182" cy="58" r="9"/><circle cx="150" cy="64" r="9"/></g><g class="c3" fill="#14110F"><circle cx="118" cy="104" r="9"/><circle cx="140" cy="116" r="9"/><circle cx="104" cy="122" r="9"/></g></svg></div>
-        <div class="body"><span class="tag">Data mining · 2025</span><h3>Classification, Clustering &amp; Rules</h3><p>Six classifiers, K-Means and Apriori on two datasets.</p><span class="more">Read the case</span></div>
+        <div class="body"><span class="tag">Data mining · 2025</span><h3>Classification, Clustering &amp; Rules</h3><p>Classifiers, K-Means and Apriori, applied to medical and film data.</p><span class="more">Read the case</span></div>
       </button>
     </div>
   </div>
@@ -280,7 +285,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   <div class="wrap">
     <div class="eyebrow reveal">02 · Process</div>
     <h2 class="reveal">How I build</h2>
-    <p class="sub reveal">The ARAAP medallion pipeline on Microsoft Fabric, from raw CKAN export to dashboard. Tap through.</p>
+    <p class="sub reveal">The ARAAP platform on Microsoft Fabric, from Victoria's public crash data to a dashboard people can act on. Tap through.</p>
     <div class="steps" id="steps"></div>
     <div class="stage reveal" id="stage"></div>
   </div>
@@ -335,6 +340,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
           <a href="mailto:bochu.bhanuchandu@gmail.com">Email <span>bochu.bhanuchandu@gmail.com ↗</span></a>
           <a href="https://www.linkedin.com/in/bochu-bhanuchandu" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
           <a href="https://github.com/bhanumad" target="_blank" rel="noopener">GitHub <span>github.com/bhanumad ↗</span></a>
+          <a href="Bhanuchandu_Bochu_Resume.pdf" download>Resume <span>PDF ↓</span></a>
         </div>
       </div>
       <form id="f">
@@ -359,57 +365,56 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
 <script>
 const P={
-araap:{tag:'Data engineering · Microsoft Fabric · 2026 · Design reviewed with a mentor',t:'ARAAP: Accident Risk Analytics Platform',
-facts:['189,384 crash records','6 medallion layers','1 config file drives it all','Severity model AUC 0.69'],
-b:["Turns Victoria's open road-crash export (flat, loosely related CSVs with missing keys and inconsistent codes) into a governed dimensional star schema, a severity-prediction model and a cross-filtered Power BI dashboard.",
-"Metadata-driven: one metadata.json describes each entity, and a generic PySpark engine runs every layer, so adding a source table is a config change, not new code.",
-"Gold-layer star schema with salted sha2 surrogate keys and an Unknown member (key -1), so bad or missing foreign keys no longer drop records silently. Unknown counts surface on the dashboard.",
-"Incremental loads with a watermark column and Delta MERGE, plus a run-level audit table (rows in, rows out, status, duration, batch_id).",
-"Spark MLlib gradient-boosted trees predict serious/fatal crashes from the cleansed layer: AUC 0.69, F1 0.65, with outcome columns excluded to avoid leakage.",
-"In progress: rebuilding on my own Azure tenant with Key Vault, an Entra service principal, GitHub Actions CI and Fabric deployment pipelines (dev / test / prod)."],
-s:['Microsoft Fabric','PySpark','Delta Lake','Spark MLlib','Power BI','GitHub Actions','Azure Key Vault'],link:'https://github.com/bhanumad/araap-data-pipeline',page:'araap_app.html',dash:'dashboard.html'},
+araap:{tag:'Data engineering · Microsoft Fabric · 2026 · Design reviewed with mentor',t:'ARAAP: Accident Risk Analytics Platform',
+intro:"An end-to-end cloud data platform that turns Victoria's public road-crash data into decision-ready road-safety insight — built solo, from raw ingestion to dashboard.",
+scale:'~200,000 crashes · ~474,000 people · 9 source tables · 2012–2026',
+b:["Owned the full pipeline end to end — ingestion, transformation, modelling, machine learning and BI — on Microsoft Fabric, applying a medallion (Bronze → Silver → Gold) architecture used across the industry.",
+"Designed a config-driven framework so the pipeline is defined by metadata, not hand-written code — adding a new data source takes a configuration change, which keeps the platform maintainable and fast to extend.",
+"Modelled a dimensional star schema (4 fact tables, ~15 dimensions) for fast, flexible analytics, with full change-history tracking (SCD Type 2) so corrected records are versioned rather than lost.",
+"Built data quality and governance in by default — automated validation, referential-integrity and reconciliation checks that log to a central audit table every run, so data issues are caught and visible instead of reaching the dashboard unnoticed.",
+"Delivered the insight layer — a cross-filtered Power BI dashboard surfacing crash hotspots, high-risk times, and vulnerable road users (pedestrians, cyclists, motorcyclists), plus a Spark MLlib model that predicts serious and fatal crashes.",
+"Engineered for production — modular, reusable notebooks orchestrated as a scheduled pipeline, with the source API key secured in Azure Key Vault, an Entra service principal, and Azure DevOps for version control and deployment."],
+skills:'Cloud data engineering · ETL/ELT pipeline design · Dimensional data modelling · Data quality &amp; governance · Machine learning · BI &amp; data visualisation · CI/CD',
+s:['Microsoft Fabric','PySpark','Delta Lake','SQL','Spark MLlib','Azure Key Vault','Azure DevOps','Power BI'],link:'https://github.com/bhanumad/araap-data-pipeline',page:'araap_app.html'},
 voice:{tag:'Industry partner · Heya AI × RMIT · 2026 · COSC2667/2777',t:'Voice AI Analytics Platform',role:'Data Engineer + Full-Stack Developer',
-facts:['792 real calls','139,663 word records','9-table schema','371 embedded docs','41% avg silence ratio','2 AU clients'],
-b:['Engineered a GPU-accelerated audio processing pipeline (CUDA/PyTorch + pyannote.audio) processing 792 real call recordings from two Australian businesses, extracting 8 acoustic features per turn and ingesting 139,663 word-level timing records into a production PostgreSQL database with a 9-table relational schema.',
-'Built a LangChain RAG agent with dual-path query routing (SQL aggregation for statistical questions, Chroma vector search for qualitative ones) across 371 embedded documents, enabling natural-language analytics for non-technical business users. It surfaced a 41% average silence ratio as a key client insight.',
-'Developed a FastAPI backend with 5 REST endpoints, multi-tenant data isolation via header authentication, and a live Chart.js dashboard with 8 visualisation components including KPI cards, an engagement gauge and talk-time splits.'],
+b:['Engineered a GPU-accelerated audio processing pipeline (CUDA/PyTorch + pyannote.audio) that processes real call recordings from Australian businesses, extracts acoustic features for each speaker turn and loads word-level timing records into a production PostgreSQL database with a relational schema.',
+'Built a LangChain RAG agent with dual-path query routing (SQL aggregation for statistical questions, Chroma vector search for qualitative ones) over embedded call documents, so non-technical business users can ask questions in plain English. It surfaced long silences on calls as a key client insight.',
+'Developed a FastAPI backend with REST endpoints, multi-tenant data isolation via header authentication, and a live Chart.js dashboard with KPI cards, an engagement gauge and talk-time splits.'],
 s:['Python','FastAPI','PostgreSQL','SQLAlchemy','LangChain','RAG','Chroma','pyannote.audio','librosa','CUDA/PyTorch','Chart.js','Groq (Llama 3.1)'],link:'https://github.com/bhanumad/voice-ai-analytics-platform-heya'},
-aws:{tag:'Solo · Cloud Computing · RMIT COSC2626 · 2026',t:'AWS Music Subscription Platform: three-architecture deployment',
-facts:['3 architectures','8 evaluation factors','4 edge cases fixed','GSI + LSI'],
-b:['Designed and benchmarked three independent AWS backend architectures (EC2, ECS Fargate, Lambda) across 8 evaluation factors including scalability, cost, cold start and REST compliance, and delivered a written recommendation for Lambda as the optimal production solution.',
-'Engineered a DynamoDB composite key schema (PK: artist, SK: title#album) after identifying 4 duplicate edge cases causing silent data loss, and added a Global Secondary Index and a Local Secondary Index to support efficient queries without full table scans.'],
+aws:{tag:'Solo · Cloud Computing · RMIT COSC2626 · 2026',t:'AWS Music Subscription Platform: EC2 vs ECS Fargate vs Lambda',
+b:['Designed and benchmarked independent AWS backends on EC2, ECS Fargate and Lambda, comparing scalability, cost, cold start and REST compliance, and delivered a written recommendation for Lambda as the best production option.',
+'Engineered a DynamoDB composite key schema (PK: artist, SK: title#album) after finding duplicate edge cases that caused silent data loss, and added a Global Secondary Index and a Local Secondary Index to support efficient queries without full table scans.'],
 s:['Python','Flask','React 18','DynamoDB','AWS Lambda','EC2','ECS Fargate','Docker','API Gateway','ECR','Nginx']},
 scams:{tag:'Statistics · RMIT Applied Analytics · 2025',t:'Online Scams in Australia: statistical investigation',
-facts:['8 age groups','4,000+ incidents','$60M+ AUD top category','10+ charts'],
-b:['Analysed Australian scam financial-loss data across 8 age groups using R, identifying investment scams exceeding $60M AUD as the highest-loss category across 4,000+ incidents.','Built 10+ ggplot2 visualisations communicating the findings to non-technical audiences.'],
+b:['Analysed Australian scam financial-loss data across age groups in R, and identified investment scams as the highest-loss category.','Built ggplot2 visualisations communicating the findings to non-technical audiences.'],
 s:['R','ggplot2','tidyverse','dplyr','Statistical analysis']},
-gold:{tag:'Time series · RMIT MATH1324 · 2025',t:'Gold vs Bitcoin: 7-year financial time series',
-facts:['1,804 Gold records','2,557 Bitcoin records','r = 0.83','6-month rolling window'],
-b:['Built a 6-month rolling correlation model (zoo) detecting regime shifts between Gold and Bitcoin over 7 years, and confirmed r = 0.83 via OLS regression.','Applied a log transformation validated through Q-Q plots and skewness/kurtosis analysis.'],
+gold:{tag:'Time series · RMIT MATH1324 · 2025',t:'Gold vs Bitcoin: financial time series',
+b:['Built a rolling correlation model (zoo) that detects regime shifts between Gold and Bitcoin prices, and tested the overall relationship with OLS regression.','Applied a log transformation validated through Q-Q plots and skewness/kurtosis analysis.'],
 s:['R','tidyverse','zoo','plotly','ggplot2','OLS regression']},
 mining:{tag:'Data mining · RMIT COSC2110 · 2025',t:'Classification, clustering & association rules',
-facts:['87% AdaBoostM1','6 classifiers','K-Means k=3','Apriori conf. 0.98'],
-b:['Benchmarked 6 classifiers on a 3,772-instance medical dataset, reaching 87% accuracy with AdaBoostM1, and chose Recall as the primary metric for class-imbalanced clinical data.','Applied K-Means (k=3) to 5,043 films, identifying 3 market tiers, and extracted Apriori association rules at confidence 0.98.'],
+b:['Benchmarked several classifiers on a medical dataset, with AdaBoostM1 performing best, and chose Recall as the primary metric because the clinical data is class-imbalanced.','Applied K-Means to a film dataset to identify market tiers, and extracted high-confidence Apriori association rules.'],
 s:['Weka','Neural Networks (MLP)','Random Forest','AdaBoost','K-Means','Apriori']}
 };
 const $=s=>document.querySelector(s), m=$('#modal');
 function open(k){const p=P[k];$('#mtag').textContent=p.tag;$('#mt').textContent=p.t;
  $('#mb').innerHTML=(p.role?`<p style="font-family:var(--mono);font-size:13px;color:var(--ink2);margin-bottom:16px">${p.role}</p>`:'')+
- `<div class="facts">${p.facts.map(f=>`<b>${f}</b>`).join('')}</div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="stack">${p.s.map(x=>`<span>${x}</span>`).join('')}</div>`+(p.page?`<a class="gh" style="background:var(--violet);margin-right:10px" href="${p.page}">Read the full case study →</a>`:'')+(p.dash?`<a class="gh" style="background:var(--coral);margin-right:10px" href="${p.dash}">See the dashboard →</a>`:'')+(p.link?`<a class="gh" href="${p.link}" target="_blank" rel="noopener">View on GitHub ↗</a>`:'');
+ (p.intro?`<p class="intro">${p.intro}</p>`:'')+(p.scale?`<p class="scale"><b>Scale:</b> ${p.scale}</p>`:'')+
+ (p.facts?`<div class="facts">${p.facts.map(f=>`<b>${f}</b>`).join('')}</div>`:'')+`<ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul>`+
+ (p.skills?`<p class="skl"><b>Skills demonstrated:</b> ${p.skills}</p>`:'')+`<div class="stack">${p.s.map(x=>`<span>${x}</span>`).join('')}</div>`+(p.page?`<a class="gh" style="background:var(--violet);margin-right:10px" href="${p.page}">Read the full case study →</a>`:'')+(p.dash?`<a class="gh" style="background:var(--coral);margin-right:10px" href="${p.dash}">See the dashboard →</a>`:'')+(p.link?`<a class="gh" href="${p.link}" target="_blank" rel="noopener">View on GitHub ↗</a>`:'');
  m.classList.add('open');document.body.style.overflow='hidden';$('#mx').focus();}
 function close(){m.classList.remove('open');document.body.style.overflow=''}
 document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>open(c.dataset.p)));
 $('#mx').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
-// process stepper (stages taken from the Voice AI project)
+// process stepper (stages of the ARAAP platform)
 const S=[
-{n:'Bronze',t:'Raw ingest, as-is',d:"Records come straight from the data.vic CKAN API into Bronze exactly as published: flat, loosely related CSVs with missing keys and inconsistent codes.",e:['data.vic CKAN API','Stored as-is']},
-{n:'Silver',t:'Typed and conformed',d:'Columns are typed, records de-duplicated and names conformed, so every later layer starts from a consistent base.',e:['Typed columns','De-duplicated','Conformed columns']},
-{n:'Cleansed',t:'Business rules applied',d:'Business rules are applied here. This layer is also the ML feature source, so the model uses real business values rather than BI surrogate keys.',e:['Business rules','ML feature source']},
-{n:'Gold',t:'A star schema',d:'A dimensional star schema with one fact row per accident. Dimensions use salted sha2 surrogate keys and an Unknown member (key -1), so no record is silently dropped.',e:['Fact + dimensions','Salted sha2 keys','Unknown member = -1']},
-{n:'Marts + ML',t:'Aggregates and a severity model',d:'Aggregated marts, plus a Spark MLlib gradient-boosted tree model predicting serious/fatal vs not: AUC 0.69, F1 0.65 on held-out data.',e:['Spark MLlib GBT','AUC 0.69 · F1 0.65']},
-{n:'BI',t:'A dashboard people can use',d:'A four-page, cross-filtered Power BI dashboard, with Unknown-member counts surfaced so data-quality problems are visible, not hidden.',e:['Power BI','4 pages','Cross-filtered']}];
+{n:'Bronze',t:'Raw data lands as published',d:"Victoria's public road-crash data is pulled from the source API into the Bronze layer exactly as published, so there is always an untouched copy to go back to.",e:['Source API ingestion','API key in Azure Key Vault','Stored as-is']},
+{n:'Silver',t:'Cleaned and conformed',d:'Records are typed, de-duplicated and conformed. A config-driven framework runs every step, so adding a new source is a configuration change, not new code.',e:['Typed and de-duplicated','Config-driven framework','Metadata, not hand-written code']},
+{n:'Gold',t:'A star schema for analytics',d:'A dimensional star schema of fact and dimension tables for fast, flexible analysis. SCD Type 2 keeps full change history, so corrected records are versioned rather than lost.',e:['Fact + dimension tables','SCD Type 2 history']},
+{n:'Quality',t:'Checked on every run',d:'Automated validation, referential-integrity and reconciliation checks log to a central audit table every run, so data issues are caught before they reach the dashboard.',e:['Validation checks','Referential integrity','Reconciliation','Central audit table']},
+{n:'Insight',t:'Dashboard and prediction',d:'A cross-filtered Power BI dashboard shows crash hotspots, high-risk times and vulnerable road users, and a Spark MLlib model predicts serious and fatal crashes.',e:['Power BI dashboard','Spark MLlib model','Pedestrians · cyclists · motorcyclists']},
+{n:'Production',t:'Built to run unattended',d:'Modular, reusable notebooks run as a scheduled pipeline, secured with Azure Key Vault and an Entra service principal, with Azure DevOps for version control and deployment.',e:['Scheduled pipeline','Entra service principal','Azure DevOps']}];
 const st=$('#steps'),sg=$('#stage');
 function show(i){st.querySelectorAll('.step').forEach((b,j)=>b.classList.toggle('on',i===j));
  const s=S[i];sg.innerHTML=`<div><h3>${i+1}. ${s.t}</h3><p>${s.d}</p></div><div class="ev">${s.e.map(x=>'→ '+x).join('<br>')}</div>`;}
@@ -418,8 +423,6 @@ S.forEach((s,i)=>{const b=document.createElement('button');b.className='step';b.
 // reveal + counters
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;let c=0;const t=setInterval(()=>{c+=Math.ceil(n/40);if(c>=n){c=n;clearInterval(t)}el.textContent=c},28)});
-
 // blob parallax
 addEventListener('mousemove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
  document.querySelectorAll('.blob').forEach(b=>{const s=+b.dataset.s;b.style.transform=`translate(${x*s*2}px,${y*s*2}px)`})});
