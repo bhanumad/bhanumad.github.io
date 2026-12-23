@@ -105,6 +105,37 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
 .marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{background:rgba(198,244,50,.18)!important}
 .marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{background:rgba(198,244,50,.75)!important;color:#0c0d10!important;font-family:var(--mono);font-weight:700}
 
+/* crash table */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-width:100%}
+.tbl-wrap:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.tbl{width:100%;min-width:1080px;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{padding:9px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.tbl thead th{position:sticky;top:0;background:var(--panel2);z-index:1;padding:0}
+.tbl th button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.tbl th button:hover{color:var(--ink)}
+.tbl th button:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+.tbl th[aria-sort] button{color:var(--lime)}
+.tbl th .arr{font-size:10px;opacity:.9}
+.tbl th.num button{justify-content:flex-end}
+.tbl td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tbl td.mono{font-family:var(--mono);color:var(--muted)}
+.tbl tbody tr:hover td{background:#191c22}
+.tbl td:first-child,.tbl th:first-child{position:sticky;left:0;background:var(--panel);z-index:2}
+.tbl thead th:first-child{background:var(--panel2);z-index:3}
+.tbl tbody tr:hover td:first-child{background:#191c22}
+.tbl td.k{color:var(--coral);font-weight:700}
+.tbl td.zero{color:var(--faint)}
+.tbl-msg{text-align:center!important;color:var(--faint);font-family:var(--mono);padding:28px!important}
+.sev{display:inline-flex;align-items:center;gap:6px}
+.sev i{width:8px;height:8px;border-radius:50%;flex:none}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pinfo{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.pctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pctl button,.pctl select{min-height:34px;padding:6px 10px;font-size:12px}
+.psz{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.pnum{font-family:var(--mono);font-size:12px;color:var(--ink);padding:0 4px;white-space:nowrap}
+#csvBtn{min-height:34px;padding:6px 12px;font-size:12px}
+
 /* notes */
 .notes{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 50px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;font-size:13px;color:var(--muted)}
 .notes h3{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px;font-weight:500}
@@ -132,6 +163,9 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
   .cv{height:250px}
   .cv.tall{height:420px}
   #map{height:380px}
+  .pager{flex-direction:column;align-items:stretch}
+  .pctl{justify-content:space-between}
+  .pctl .psz,#pFirst,#pLast{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -204,6 +238,31 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
       <p class="foot">Faded bars are small samples (under 1,000 people), so treat their rates with caution.</p>
     </article>
 
+    <article class="card c12" id="tableCard">
+      <div class="ch">
+        <div><h2>Crash records</h2><p>Every crash that matches the filters above. Click a column heading to sort.</p></div>
+        <button type="button" class="ghost" id="csvBtn" disabled>Download CSV</button>
+      </div>
+      <div class="tbl-wrap" id="tblWrap" tabindex="0" aria-label="Crash records table, scrolls sideways on small screens">
+        <table class="tbl" id="tbl">
+          <thead><tr id="tblHead"></tr></thead>
+          <tbody id="tblBody"><tr><td class="tbl-msg" colspan="13">Waiting for row-level data…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span class="pinfo" id="pInfo" aria-live="polite">&nbsp;</span>
+        <div class="pctl">
+          <label for="pSize" class="psz">Rows</label>
+          <select id="pSize" disabled><option>25</option><option>50</option><option>100</option></select>
+          <button type="button" class="ghost" id="pFirst" disabled aria-label="First page">«</button>
+          <button type="button" class="ghost" id="pPrev" disabled aria-label="Previous page">‹ Prev</button>
+          <span class="pnum" id="pNum"></span>
+          <button type="button" class="ghost" id="pNext" disabled aria-label="Next page">Next ›</button>
+          <button type="button" class="ghost" id="pLast" disabled aria-label="Last page">»</button>
+        </div>
+      </div>
+    </article>
+
     <article class="card c12">
       <div class="ch"><div><h2>Crash map</h2><p>Clustered crash locations for the current filters, most severe first.</p></div><span class="badge" id="mapBadge" hidden></span></div>
       <div class="mapgate" id="mapGate">
@@ -236,7 +295,7 @@ window.__libs = new Promise((resolve, reject) => {
 // 1.30.0–1.32.0 silently fall back to downloading each file in full.
 const DUCKDB_VERSION = '1.29.0';
 const FILES = [
-  'gold.fact_accident', 'gold.dim_location', 'gold.dim_time', 'gold.dim_severity',
+  'gold.fact_accident', 'gold.dim_location', 'gold.dim_time', 'gold.dim_severity', 'gold.dim_accident_type',
   'gold.dim_light_condition', 'gold.dim_surface_condition',
   'mart.mart_crashes_by_lga_year', 'mart.mart_crashes_by_time', 'mart.mart_road_user_risk',
   'mart.mart_conditions_risk', 'mart.mart_monthly_trend'
@@ -498,11 +557,117 @@ async function renderFromFacts() {
   if (seq !== renderSeq) return; // a newer filter change superseded this one
   renderKpis(kpi); renderYear(year); renderTime(time); renderLga(lga);
   renderCond('cLight', light); renderCond('cSurf', surf);
+  await renderTable();
   if (mapState) await renderMap();
+}
+
+/* ---------- crash table (same filters, sorted + paged in DuckDB) ---------- */
+const SEV_COLOR = { 1: C.coral, 2: C.amber, 3: C.sky, 4: C.violet };
+const speedLabel = s => s == null ? 'Unknown' : s === 777 ? 'Other' : s === 888 ? 'Off-road' : s === 999 ? 'Unknown' : `${s} km/h`;
+const fmtDate = d => { const s = String(d); return `${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}`; };
+const fmtHour = h => h < 0 ? '—' : `${String(h).padStart(2, '0')}:00`;
+// key → [heading, SQL sort expression, numeric?]; only these expressions ever reach SQL
+const COLS = [
+  ['date', 'Date', 'date_key', false], ['hr', 'Hour', 'hr', false], ['acc_no', 'Crash no.', 'acc_no', false],
+  ['lga', 'LGA', "CASE WHEN lga = 'Unknown' THEN 'ZZZ' ELSE lga END", false],
+  ['sev', 'Severity', 'CASE WHEN sev < 1 THEN 9 ELSE sev END', false], ['acc_type', 'Crash type', 'acc_type', false],
+  ['light', 'Light', 'light', false], ['surface', 'Surface', 'surface', false],
+  ['speed', 'Speed zone', 'CASE WHEN speed IS NULL OR speed > 200 THEN 1000 + coalesce(speed, 999) ELSE speed END', true],
+  ['vehicles', 'Vehicles', 'vehicles', true], ['persons', 'People', 'persons', true],
+  ['serious', 'Serious inj.', 'serious', true], ['killed', 'Killed', 'killed', true]
+];
+const tbl = { page: 0, size: 25, sort: 'date', dir: 'DESC', total: 0, seq: 0 };
+
+function buildTableHead() {
+  $('tblHead').innerHTML = COLS.map(([k, label, , num]) => {
+    const on = tbl.sort === k;
+    const aria = on ? ` aria-sort="${tbl.dir === 'ASC' ? 'ascending' : 'descending'}"` : '';
+    return `<th scope="col" class="${num ? 'num' : ''}"${aria}><button type="button" data-k="${k}">${label}<span class="arr">${on ? (tbl.dir === 'ASC' ? '▲' : '▼') : ''}</span></button></th>`;
+  }).join('');
+}
+function tableOrder() {
+  const col = COLS.find(c => c[0] === tbl.sort) || COLS[0];
+  const extra = tbl.sort === 'date' ? `, hr ${tbl.dir}` : '';
+  return `ORDER BY ${col[2]} ${tbl.dir}${extra}, acc_no ${tbl.dir}`;
+}
+async function renderTable() {
+  if (!factsReady) return;
+  const seq = ++tbl.seq;
+  const w = where();
+  const [{ n }] = await q(`SELECT count(*)::INT n FROM fa ${w}`);
+  const pages = Math.max(1, Math.ceil(n / tbl.size));
+  if (tbl.page >= pages) tbl.page = pages - 1;
+  const rows = await q(`SELECT acc_no, date_key, hr, lga, sev, sev_desc, acc_type, light, surface, speed, vehicles, persons, serious, killed
+      FROM fa ${w} ${tableOrder()} LIMIT ${tbl.size} OFFSET ${tbl.page * tbl.size}`);
+  if (seq !== tbl.seq) return;
+  tbl.total = n;
+  buildTableHead();
+  const num = (v, cls = '') => `<td class="num ${v === 0 ? 'zero' : cls}">${fmt(v)}</td>`;
+  $('tblBody').innerHTML = rows.length ? rows.map(r => `<tr>
+      <td class="mono">${fmtDate(r.date_key)}</td><td class="mono">${fmtHour(r.hr)}</td><td class="mono">${html(r.acc_no)}</td>
+      <td>${html(r.lga === 'Unknown' ? 'Unknown' : titleCase(r.lga))}</td>
+      <td><span class="sev"><i style="background:${SEV_COLOR[r.sev] || C.grey}"></i>${html(r.sev_desc)}</span></td>
+      <td>${html(r.acc_type)}</td><td>${html(r.light)}</td><td>${html(r.surface)}</td>
+      <td class="num">${speedLabel(r.speed)}</td>${num(r.vehicles)}${num(r.persons)}${num(r.serious)}${num(r.killed, 'k')}</tr>`).join('')
+    : `<tr><td class="tbl-msg" colspan="${COLS.length}">No crashes match these filters.</td></tr>`;
+  const from = n ? tbl.page * tbl.size + 1 : 0, to = Math.min(n, (tbl.page + 1) * tbl.size);
+  $('pInfo').textContent = n ? `Showing ${fmt(from)}–${fmt(to)} of ${fmt(n)} crashes` : 'No crashes';
+  $('pNum').textContent = `Page ${fmt(tbl.page + 1)} of ${fmt(pages)}`;
+  $('pFirst').disabled = $('pPrev').disabled = tbl.page === 0;
+  $('pLast').disabled = $('pNext').disabled = tbl.page >= pages - 1;
+  $('pSize').disabled = false;
+  $('csvBtn').disabled = n === 0;
+  $('csvBtn').textContent = n ? `Download CSV (${fmt(n)} rows)` : 'Download CSV';
+}
+async function tableAction(fn) {
+  fn();
+  try { await renderTable(); } catch (e) { showError('Table query failed', e); }
+}
+function setupTable() {
+  buildTableHead();
+  $('tblHead').addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    const k = b.dataset.k;
+    tableAction(() => {
+      if (tbl.sort === k) tbl.dir = tbl.dir === 'ASC' ? 'DESC' : 'ASC';
+      else { tbl.sort = k; tbl.dir = (COLS.find(c => c[0] === k)[3] || k === 'date') ? 'DESC' : 'ASC'; }
+      tbl.page = 0;
+    });
+  });
+  $('pFirst').addEventListener('click', () => tableAction(() => { tbl.page = 0; }));
+  $('pPrev').addEventListener('click', () => tableAction(() => { tbl.page = Math.max(0, tbl.page - 1); }));
+  $('pNext').addEventListener('click', () => tableAction(() => { tbl.page++; }));
+  $('pLast').addEventListener('click', () => tableAction(() => { tbl.page = Math.ceil(tbl.total / tbl.size) - 1; }));
+  $('pSize').addEventListener('change', () => tableAction(() => { tbl.size = +$('pSize').value; tbl.page = 0; }));
+  $('csvBtn').addEventListener('click', downloadCsv);
+}
+async function downloadCsv() {
+  const btn = $('csvBtn'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Preparing CSV…';
+  try {
+    const rows = await q(`SELECT acc_no, date_key, hr, lga, sev_desc, acc_type, light, surface, speed, vehicles, persons, serious, killed, lat, lon
+        FROM fa ${where()} ${tableOrder()}`);
+    const cell = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const head = ['crash_no', 'date', 'hour', 'lga', 'severity', 'crash_type', 'light_condition', 'surface_condition', 'speed_zone', 'vehicles', 'people', 'seriously_injured', 'killed', 'latitude', 'longitude'];
+    const lines = [head.join(',')];
+    for (const r of rows) {
+      const d = String(r.date_key);
+      lines.push([r.acc_no, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`, r.hr < 0 ? '' : r.hr, r.lga, r.sev_desc, r.acc_type, r.light, r.surface,
+        speedLabel(r.speed), r.vehicles, r.persons, r.serious, r.killed, r.lat ?? '', r.lon ?? ''].map(cell).join(','));
+    }
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `araap_crashes_${filterLabel().replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').toLowerCase() || 'all'}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (e) { showError('CSV export failed', e); }
+  finally { btn.disabled = false; btn.textContent = label; }
 }
 
 async function refresh() {
   if (!factsReady) return;
+  tbl.page = 0; // new filters start the table from the first page
   $('fReset').disabled = !isFiltered();
   try { await renderFromFacts(); }
   catch (e) { showError('Query failed', e); }
@@ -525,8 +690,18 @@ async function loadFacts() {
       l.LATITUDE::DOUBLE                              AS lat,
       l.LONGITUDE::DOUBLE                             AS lon,
       coalesce(f.no_killed, 0)::INT                   AS killed,
-      coalesce(f.no_persons, 0)::INT                  AS persons
+      coalesce(f.no_persons, 0)::INT                  AS persons,
+      -- extra columns for the crash table
+      f.ACCIDENT_NO                                   AS acc_no,
+      coalesce(f.time_key, -1)::INT                   AS hr,
+      coalesce(sv.severity_desc, 'Unknown')           AS sev_desc,
+      coalesce(aty.accident_type_desc, 'Unknown')     AS acc_type,
+      TRY_CAST(f.speed_zone AS INT)                   AS speed,
+      coalesce(f.no_of_vehicles, 0)::INT              AS vehicles,
+      coalesce(f.no_inj_serious, 0)::INT              AS serious
     FROM read_parquet('gold.fact_accident.parquet') f
+    LEFT JOIN read_parquet('gold.dim_severity.parquet') sv          ON f.severity_key = sv.severity_key
+    LEFT JOIN read_parquet('gold.dim_accident_type.parquet') aty    ON f.accident_type_key = aty.accident_type_key
     LEFT JOIN read_parquet('gold.dim_time.parquet') t               ON f.time_key = t.time_key
     LEFT JOIN read_parquet('gold.dim_light_condition.parquet') lc   ON f.light_condition_key = lc.light_condition_key
     LEFT JOIN read_parquet('gold.dim_surface_condition.parquet') sc ON f.surface_condition_key = sc.surface_condition_key
@@ -549,6 +724,7 @@ async function loadFacts() {
   $('fLga').innerHTML = '<option value="">All LGAs</option>' + lgas.map(l => `<option value="${html(l.lga)}">${html(l.lga === 'Unknown' ? 'Unknown (no location)' : titleCase(l.lga))}</option>`).join('');
 
   factsReady = true;
+  setupTable();
   ['fFrom', 'fTo', 'fSev', 'fLga'].forEach(id => { $(id).disabled = false; $(id).addEventListener('change', refresh); });
   $('fReset').addEventListener('click', () => { $('fFrom').value = meta.minYear; $('fTo').value = meta.maxYear; $('fSev').value = ''; $('fLga').value = ''; refresh(); });
   $('fnote').textContent = `${fmt(m.n)} crashes loaded · filters live`; $('fnote').classList.add('ready');
