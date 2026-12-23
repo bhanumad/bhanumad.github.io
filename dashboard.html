@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARAAP Dashboard — Victorian Road Crashes</title>
+<meta name="description" content="Interactive dashboard of Victorian road crashes from the ARAAP platform. Runs entirely in your browser with DuckDB-Wasm.">
+<meta property="og:title" content="ARAAP Dashboard — Victorian Road Crashes">
+<meta property="og:description" content="Where, when and who: an in-browser dashboard of Victoria's public road-crash data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0d10'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23C6F432'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d10; --panel:#14161b; --panel2:#1a1d23; --line:#262a32; --line2:#323743;
+  --ink:#ecebe6; --muted:#9aa0aa; --faint:#6b717c;
+  --lime:#C6F432; --violet:#8B6CFF; --coral:#FF5A4E; --sky:#38BDF8; --amber:#FFB020; --grey:#4a505b;
+  --head:'Syne',system-ui,sans-serif; --serif:'Instrument Serif',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--head);font-size:15px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+::selection{background:var(--lime);color:#000}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+
+/* header */
+header{padding:34px 0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:34px}
+.back{font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:6px 12px}
+.back:hover{color:var(--lime);border-color:var(--lime)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+h1{font-size:clamp(34px,6vw,68px);line-height:1;letter-spacing:-.03em;font-weight:800;margin:10px 0 14px}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--lime);letter-spacing:-.01em}
+.lede{max-width:640px;color:var(--muted);font-size:16px}
+.lede em{font-family:var(--serif);font-size:1.15em;color:var(--ink)}
+.asof{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:14px;min-height:18px}
+.asof b{color:var(--ink);font-weight:500}
+
+/* status / errors */
+.status{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:18px 0 0;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.status.hide{display:none}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--lime);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{display:none;background:#2a1213;border:1px solid #6b2a2a;color:#ffd6d3;border-radius:12px;padding:14px 16px;margin:18px 0 0;font-size:14px}
+.err.show{display:block}
+.err b{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);display:block;margin-bottom:4px}
+.err code{font-family:var(--mono);font-size:12px;word-break:break-word;color:#ffb3ad}
+.err button{margin-top:10px}
+
+/* filters */
+.filters{position:sticky;top:0;z-index:20;background:rgba(12,13,16,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:22px}
+.fbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;padding:12px 0}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f label{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+select,button{font:inherit;font-family:var(--mono);font-size:13px;color:var(--ink);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;min-height:38px}
+select{max-width:100%;cursor:pointer}
+select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
+select:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.f.lga{flex:1 1 200px;max-width:320px}
+.f.lga select{width:100%}
+button{cursor:pointer}
+button.ghost:hover:not(:disabled){border-color:var(--lime);color:var(--lime)}
+button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);font-weight:700}
+.fnote{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;align-self:center}
+.fnote.ready{color:var(--lime)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;min-width:0}
+.kpi .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.kpi .v{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin-top:8px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:13px;color:var(--muted);margin-top:4px}
+.kpi.red .v{color:var(--coral)}
+.kpi.lime .v{color:var(--lime)}
+
+/* chart grid */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 14px;min-width:0;display:flex;flex-direction:column}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c5{grid-column:span 5}.c6{grid-column:span 6}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ch h2{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.ch p{font-size:13px;color:var(--muted);margin-top:2px}
+.badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.badge.warn{color:var(--amber);border-color:#5a4415}
+.cv{position:relative;height:280px;width:100%}
+.cv.tall{height:440px}
+.cv canvas{display:block}
+.foot{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:10px}
+.skel{position:absolute;inset:0;border-radius:10px;background:linear-gradient(90deg,var(--panel2) 0%,#20242b 50%,var(--panel2) 100%);background-size:200% 100%;animation:sh 1.3s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--faint)}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--faint);text-align:center;padding:20px}
+
+/* map */
+#map{height:460px;border-radius:10px;overflow:hidden;background:#111317;display:none}
+.mapgate{height:200px;border:1px dashed var(--line2);border-radius:10px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted);font-size:14px}
+.leaflet-container{font-family:var(--mono);background:#111317}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel2);color:var(--ink);border:1px solid var(--line2)}
+.leaflet-popup-content{font-size:12px;line-height:1.5}
+.leaflet-control-attribution{background:rgba(12,13,16,.75)!important;color:var(--faint)!important}
+.leaflet-control-attribution a{color:var(--muted)!important}
+.marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{background:rgba(198,244,50,.18)!important}
+.marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{background:rgba(198,244,50,.75)!important;color:#0c0d10!important;font-family:var(--mono);font-weight:700}
+
+/* notes */
+.notes{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 50px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;font-size:13px;color:var(--muted)}
+.notes h3{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px;font-weight:500}
+.notes em{font-family:var(--serif);font-size:1.12em;color:var(--ink)}
+
+@media (max-width:980px){
+  .c7,.c5,.c6{grid-column:span 12}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notes{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  .filters{position:static}
+  header{padding-top:22px}
+  .top{margin-bottom:22px}
+  .fbar{gap:8px}
+  .f{flex:1 1 calc(50% - 8px)}
+  .f select{width:100%}
+  .f.lga{flex:1 1 100%;max-width:none}
+  .fbar button{flex:1 1 auto}
+  .fnote{margin-left:0;flex:1 1 100%}
+  .kpis{gap:10px}
+  .kpi{padding:14px}
+  .card{padding:14px 12px 12px}
+  .cv{height:250px}
+  .cv.tall{height:420px}
+  #map{height:380px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <span class="eyebrow">ARAAP · Accident Risk Analytics Platform</span>
+      <a class="back" href="./">← bhanuchandu.com</a>
+    </div>
+    <h1>Victoria's road crashes: where, when <em>and who.</em></h1>
+    <p class="lede">An interactive view of the ARAAP gold layer. Every number is computed <em>in your browser</em> with DuckDB-Wasm, reading Parquet files straight from this site, with no backend.</p>
+    <p class="asof" id="asof"></p>
+    <div class="status" id="status" role="status" aria-live="polite"><span class="spin"></span><span id="statusText">Starting DuckDB-Wasm…</span></div>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="wrap">
+    <form class="fbar" id="filters" onsubmit="return false">
+      <div class="f"><label for="fFrom">From year</label><select id="fFrom" disabled></select></div>
+      <div class="f"><label for="fTo">To year</label><select id="fTo" disabled></select></div>
+      <div class="f"><label for="fSev">Severity</label><select id="fSev" disabled><option value="">All severities</option></select></div>
+      <div class="f lga"><label for="fLga">Local government area</label><select id="fLga" disabled><option value="">All LGAs</option></select></div>
+      <button type="button" class="ghost" id="fReset" disabled>Reset</button>
+      <span class="fnote" id="fnote">Filters unlock once row-level data loads…</span>
+    </form>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="kpis" aria-label="Key figures">
+    <div class="kpi"><div class="k">Total crashes</div><div class="v" id="kCrashes">–</div><div class="s" id="kCrashesS">&nbsp;</div></div>
+    <div class="kpi red"><div class="k">Persons killed</div><div class="v" id="kKilled">–</div><div class="s" id="kKilledS">&nbsp;</div></div>
+    <div class="kpi"><div class="k">Fatal crashes</div><div class="v" id="kFatal">–</div><div class="s">crashes with at least one death</div></div>
+    <div class="kpi lime"><div class="k">% fatal</div><div class="v" id="kPct">–</div><div class="s">of crashes in view</div></div>
+  </section>
+
+  <section class="grid">
+    <article class="card c12">
+      <div class="ch"><div><h2>Crashes by year</h2><p>Crashes (left axis) and persons killed (right axis).</p></div><span class="badge warn" id="partialBadge" hidden></span></div>
+      <div class="cv"><canvas id="cYear" aria-label="Crashes by year line chart" role="img"></canvas><div class="skel">loading…</div><div class="empty">No crashes match these filters.</div></div>
+      <p class="foot" id="yearFoot"></p>
+    </article>
+
+    <article class="card c7">
+      <div class="ch"><div><h2>When crashes happen</h2><p>By time band, split into peak (7–9am, 4–6pm) and off-peak hours.</p></div></div>
+      <div class="cv"><canvas id="cTime" aria-label="Crashes by time band bar chart" role="img"></canvas><div class="skel">loading…</div><div class="empty">No crashes match these filters.</div></div>
+    </article>
+
+    <article class="card c5">
+      <div class="ch"><div><h2>Who is most at risk</h2><p>Killed per 100 people involved, by road-user type.</p></div><span class="badge">All years · not filtered</span></div>
+      <div class="cv"><canvas id="cUser" aria-label="Fatality rate by road user type bar chart" role="img"></canvas><div class="skel">loading…</div><div class="empty">No data.</div></div>
+      <p class="foot">From the pre-aggregated road-user mart, so it shows all data regardless of filters.</p>
+    </article>
+
+    <article class="card c6">
+      <div class="ch"><div><h2>Top 15 LGAs by crashes</h2><p>Click a bar to filter the dashboard to that LGA.</p></div><span class="badge">Ignores LGA filter</span></div>
+      <div class="cv tall"><canvas id="cLga" aria-label="Top 15 local government areas bar chart" role="img"></canvas><div class="skel">loading…</div><div class="empty">No crashes match these filters.</div></div>
+    </article>
+
+    <article class="card c6">
+      <div class="ch"><div><h2>Risk by light condition</h2><p>Killed per 100 people involved.</p></div></div>
+      <div class="cv"><canvas id="cLight" aria-label="Fatality rate by light condition bar chart" role="img"></canvas><div class="skel">loading…</div><div class="empty">No crashes match these filters.</div></div>
+      <div class="ch" style="margin-top:18px"><div><h2>Risk by surface condition</h2><p>Killed per 100 people involved.</p></div></div>
+      <div class="cv" style="height:200px"><canvas id="cSurf" aria-label="Fatality rate by surface condition bar chart" role="img"></canvas><div class="skel">waiting for row-level data…</div><div class="empty">No crashes match these filters.</div></div>
+      <p class="foot">Faded bars are small samples (under 1,000 people), so treat their rates with caution.</p>
+    </article>
+
+    <article class="card c12">
+      <div class="ch"><div><h2>Crash map</h2><p>Clustered crash locations for the current filters, most severe first.</p></div><span class="badge" id="mapBadge" hidden></span></div>
+      <div class="mapgate" id="mapGate">
+        <span>The map loads Leaflet and map tiles on demand, to keep the first load fast.</span>
+        <button type="button" class="primary" id="mapBtn" disabled>Show crash map</button>
+      </div>
+      <div id="map" aria-label="Crash locations map"></div>
+      <p class="foot" id="mapFoot"></p>
+    </article>
+  </section>
+
+  <section class="notes">
+    <div><h3>About the data</h3>Victoria's public road-crash data (data.vic.gov.au), modelled into a star schema by the <em>ARAAP</em> pipeline on Microsoft Fabric: Bronze → Silver → Gold, plus pre-aggregated marts.</div>
+    <div><h3>How it works</h3>DuckDB-Wasm reads the Parquet files from <code style="font-family:var(--mono)">/data</code> using HTTP range requests. Marts draw the first view instantly; then the fact table loads into in-browser memory, and every filter re-runs SQL against it.</div>
+    <div><h3>Caveats</h3>Each dimension has an <em>Unknown</em> member for missing codes, and these are shown, not dropped. Fatality rates are persons killed per 100 people involved. The latest year is partial.</div>
+  </section>
+</main>
+
+<script>
+/* Chart.js is a classic script; the DuckDB module below waits for it. */
+window.__libs = new Promise((resolve, reject) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js';
+  s.onload = resolve; s.onerror = () => reject(new Error('Could not load Chart.js from cdn.jsdelivr.net'));
+  document.head.appendChild(s);
+});
+</script>
+<script type="module">
+// Pinned to 1.29.0: tested to read Parquet with HTTP range requests (only the needed column chunks).
+// 1.30.0–1.32.0 silently fall back to downloading each file in full.
+const DUCKDB_VERSION = '1.29.0';
+const FILES = [
+  'gold.fact_accident', 'gold.dim_location', 'gold.dim_time', 'gold.dim_severity',
+  'gold.dim_light_condition', 'gold.dim_surface_condition',
+  'mart.mart_crashes_by_lga_year', 'mart.mart_crashes_by_time', 'mart.mart_road_user_risk',
+  'mart.mart_conditions_risk', 'mart.mart_monthly_trend'
+];
+const MAP_CAP = 20000;
+const SMALL_N = 1000;
+const C = { lime:'#C6F432', violet:'#8B6CFF', coral:'#FF5A4E', sky:'#38BDF8', amber:'#FFB020', grey:'#4a505b', ink:'#ecebe6', muted:'#9aa0aa', line:'#262a32' };
+
+const $ = id => document.getElementById(id);
+const fmt = n => (n ?? 0).toLocaleString('en-AU');
+const pct = (a, b) => b ? (100 * a / b) : 0;
+const esc = s => String(s).replace(/'/g, "''");
+const html = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+let conn, db, factsReady = false, meta = {}, charts = {}, renderSeq = 0, mapState = null;
+
+function status(text) { $('statusText').textContent = text; $('status').classList.remove('hide'); }
+function statusDone() { $('status').classList.add('hide'); }
+function showError(title, err, hint) {
+  console.error(err);
+  const box = $('err');
+  box.innerHTML = `<b>${html(title)}</b>${hint ? html(hint) + '<br>' : ''}<code>${html(err && err.message ? err.message : err)}</code><br><button type="button" class="ghost" onclick="location.reload()">Try again</button>`;
+  box.classList.add('show');
+  statusDone();
+}
+
+async function q(sql) {
+  const res = await conn.query(sql);
+  return res.toArray().map(r => r.toJSON());
+}
+
+/* ---------- DuckDB ---------- */
+async function initDuckDB() {
+  if (location.protocol === 'file:') throw Object.assign(new Error('Page opened from the file system.'), { hint: 'Serve this folder over HTTP (GitHub Pages, or a local web server) so the Parquet files can be fetched.' });
+  if (typeof WebAssembly !== 'object') throw new Error('This browser does not support WebAssembly.');
+  status('Loading DuckDB-Wasm ' + DUCKDB_VERSION + '…');
+  const duckdb = await import(`https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@${DUCKDB_VERSION}/+esm`);
+  const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+  const workerUrl = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: 'text/javascript' }));
+  const worker = new Worker(workerUrl);
+  db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
+  await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+  URL.revokeObjectURL(workerUrl);
+  conn = await db.connect();
+  status('Registering Parquet files…');
+  for (const f of FILES) {
+    const url = new URL(`data/${f}.parquet`, location.href).href;
+    await db.registerFileURL(`${f}.parquet`, url, duckdb.DuckDBDataProtocol.HTTP, false);
+  }
+}
+
+/* ---------- filters ---------- */
+function where({ ignoreLga = false } = {}) {
+  const w = [];
+  const from = +$('fFrom').value, to = +$('fTo').value;
+  if (from && to) w.push(`yr BETWEEN ${Math.min(from, to)} AND ${Math.max(from, to)}`);
+  if ($('fSev').value !== '') w.push(`sev = ${parseInt($('fSev').value, 10)}`);
+  if (!ignoreLga && $('fLga').value !== '') w.push(`lga = '${esc($('fLga').value)}'`);
+  return w.length ? 'WHERE ' + w.join(' AND ') : '';
+}
+function isFiltered() {
+  return +$('fFrom').value !== meta.minYear || +$('fTo').value !== meta.maxYear || $('fSev').value !== '' || $('fLga').value !== '';
+}
+function filterLabel() {
+  const parts = [];
+  const from = Math.min(+$('fFrom').value, +$('fTo').value), to = Math.max(+$('fFrom').value, +$('fTo').value);
+  parts.push(from === to ? `${from}` : `${from}–${to}`);
+  if ($('fSev').value !== '') parts.push($('fSev').selectedOptions[0].textContent);
+  if ($('fLga').value !== '') parts.push($('fLga').selectedOptions[0].textContent);
+  return parts.join(' · ');
+}
+
+/* ---------- queries: one set from marts (instant), one from facts (filterable) ---------- */
+const MART = {
+  kpi: `SELECT sum(crashes)::INT crashes, sum(persons_killed)::INT killed, sum(fatal_crashes)::INT fatal FROM read_parquet('mart.mart_crashes_by_lga_year.parquet')`,
+  year: `SELECT year::INT yr, sum(crashes)::INT c, sum(persons_killed)::INT k FROM read_parquet('mart.mart_monthly_trend.parquet') GROUP BY 1 ORDER BY 1`,
+  time: `SELECT time_band, is_peak, sum(crashes)::INT c FROM read_parquet('mart.mart_crashes_by_time.parquet') GROUP BY 1, 2`,
+  lga: `SELECT LGA_NAME lga, sum(crashes)::INT c, sum(persons_killed)::INT k FROM read_parquet('mart.mart_crashes_by_lga_year.parquet') WHERE LGA_NAME IS NOT NULL GROUP BY 1 ORDER BY c DESC LIMIT 15`,
+  light: `SELECT light_condition_desc d, crashes::INT c, persons_killed::INT k, NULL::INT p, fatality_rate_pct::DOUBLE rate FROM read_parquet('mart.mart_conditions_risk.parquet')`
+};
+const FACT = {
+  kpi: w => `SELECT count(*)::INT crashes, coalesce(sum(killed), 0)::INT killed, (count(*) FILTER (WHERE sev = 1))::INT fatal FROM fa ${w}`,
+  year: w => `SELECT yr, count(*)::INT c, coalesce(sum(killed), 0)::INT k FROM fa ${w} GROUP BY 1 ORDER BY 1`,
+  time: w => `SELECT time_band, is_peak, count(*)::INT c FROM fa ${w} GROUP BY 1, 2`,
+  lga: w => `SELECT lga, count(*)::INT c, coalesce(sum(killed), 0)::INT k FROM fa ${w ? w + ' AND' : 'WHERE'} lga <> 'Unknown' GROUP BY 1 ORDER BY c DESC LIMIT 15`,
+  cond: (col, w) => `SELECT ${col} d, count(*)::INT c, coalesce(sum(killed), 0)::INT k, coalesce(sum(persons), 0)::INT p,
+      round(100.0 * coalesce(sum(killed), 0) / nullif(sum(persons), 0), 2)::DOUBLE rate FROM fa ${w} GROUP BY 1`
+};
+
+/* ---------- charts ---------- */
+function setupChartDefaults() {
+  const d = Chart.defaults;
+  d.color = C.muted; d.font.family = "'JetBrains Mono', ui-monospace, monospace"; d.font.size = 11;
+  d.borderColor = C.line; d.animation.duration = 350;
+  d.plugins.legend.labels.boxWidth = 10; d.plugins.legend.labels.boxHeight = 10;
+  d.plugins.tooltip.backgroundColor = '#1a1d23'; d.plugins.tooltip.borderColor = '#323743'; d.plugins.tooltip.borderWidth = 1;
+  d.plugins.tooltip.titleColor = C.ink; d.plugins.tooltip.bodyColor = C.ink; d.plugins.tooltip.padding = 10;
+  d.maintainAspectRatio = false; d.responsive = true;
+}
+function cardState(canvasId, { loading = false, empty = false } = {}) {
+  const box = $(canvasId).parentElement;
+  const sk = box.querySelector('.skel'); if (sk) sk.style.display = loading ? 'flex' : 'none';
+  const em = box.querySelector('.empty'); if (em) em.style.display = empty ? 'flex' : 'none';
+}
+function upsert(id, config) {
+  if (charts[id]) {
+    charts[id].data = config.data;
+    if (config.options) charts[id].options = config.options;
+    charts[id].update();
+  } else {
+    charts[id] = new Chart($(id), config);
+  }
+}
+const gridless = { grid: { display: false } };
+const softGrid = { grid: { color: C.line }, border: { display: false } };
+
+function renderKpis(r) {
+  $('kCrashes').textContent = fmt(r.crashes);
+  $('kKilled').textContent = fmt(r.killed);
+  $('kFatal').textContent = fmt(r.fatal);
+  $('kPct').textContent = r.crashes ? pct(r.fatal, r.crashes).toFixed(2) + '%' : '–';
+  const lbl = meta.minYear ? filterLabel() : '';
+  $('kCrashesS').textContent = lbl || '\u00a0';
+  $('kKilledS').textContent = r.crashes ? `${(pct(r.killed, r.crashes) * 10).toFixed(1)} per 1,000 crashes` : '\u00a0';
+}
+
+function renderYear(rows) {
+  cardState('cYear', { empty: !rows.length });
+  // fill gaps so the line stays continuous across the selected range
+  const byYr = new Map(rows.map(r => [r.yr, r]));
+  const lo = rows.length ? Math.min(...rows.map(r => r.yr)) : 0, hi = rows.length ? Math.max(...rows.map(r => r.yr)) : -1;
+  const yrs = []; for (let y = lo; y <= hi; y++) yrs.push(y);
+  const partialIdx = yrs.indexOf(meta.partialYear);
+  const labels = yrs.map(y => y === meta.partialYear ? `${y}*` : `${y}`);
+  const dash = ctx => (partialIdx > -1 && ctx.p1DataIndex === partialIdx) ? [5, 5] : undefined;
+  const ptStyle = (color) => yrs.map(y => y === meta.partialYear ? '#0c0d10' : color);
+  upsert('cYear', {
+    type: 'line',
+    data: { labels, datasets: [
+      { label: 'Crashes', data: yrs.map(y => byYr.get(y)?.c ?? 0), borderColor: C.lime, backgroundColor: ptStyle(C.lime), pointBorderColor: C.lime, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2.5, tension: .25, yAxisID: 'y', segment: { borderDash: dash } },
+      { label: 'Persons killed', data: yrs.map(y => byYr.get(y)?.k ?? 0), borderColor: C.coral, backgroundColor: ptStyle(C.coral), pointBorderColor: C.coral, pointRadius: 3, pointHoverRadius: 5, borderWidth: 2, tension: .25, yAxisID: 'y1', segment: { borderDash: dash } }
+    ]},
+    options: {
+      interaction: { mode: 'index', intersect: false },
+      plugins: { tooltip: { callbacks: {
+        label: c => ` ${c.dataset.label}: ${fmt(c.parsed.y)}`,
+        afterBody: items => items[0] && yrs[items[0].dataIndex] === meta.partialYear ? [`Partial year: Jan–${meta.partialMonth} only, still incomplete`] : []
+      } } },
+      scales: {
+        x: gridless,
+        y: { ...softGrid, beginAtZero: true, ticks: { callback: v => fmt(v) }, title: { display: true, text: 'crashes' } },
+        y1: { position: 'right', beginAtZero: true, grid: { display: false }, border: { display: false }, ticks: { color: C.coral }, title: { display: true, text: 'killed', color: C.coral } }
+      }
+    }
+  });
+  $('yearFoot').textContent = partialIdx > -1 ? `* ${meta.partialYear} covers Jan–${meta.partialMonth} only and is still being reported, so it is not comparable with full years.` : '';
+}
+
+function renderTime(rows) {
+  cardState('cTime', { empty: !rows.length });
+  const order = ['Morning', 'Afternoon', 'Evening', 'Night', 'Unknown'];
+  const bands = order.filter(b => rows.some(r => r.time_band === b));
+  const val = (b, peak) => rows.filter(r => r.time_band === b && !!r.is_peak === peak).reduce((s, r) => s + r.c, 0);
+  upsert('cTime', {
+    type: 'bar',
+    data: { labels: bands, datasets: [
+      { label: 'Peak hours', data: bands.map(b => val(b, true)), backgroundColor: C.lime, borderRadius: 6, maxBarThickness: 56 },
+      { label: 'Off-peak', data: bands.map(b => val(b, false)), backgroundColor: C.violet, borderRadius: 6, maxBarThickness: 56 }
+    ]},
+    options: {
+      plugins: { tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmt(c.parsed.y)} crashes` } } },
+      scales: { x: { ...gridless, stacked: true }, y: { ...softGrid, stacked: true, beginAtZero: true, ticks: { callback: v => fmt(v) } } }
+    }
+  });
+}
+
+// On narrow screens, split long axis labels over two lines so they aren't clipped
+function wrapLabel(s) {
+  s = String(s);
+  const max = window.innerWidth < 600 ? 14 : 28;
+  if (s.length <= max) return s;
+  const words = s.split(' '); const lines = [''];
+  for (const w of words) { const cur = lines[lines.length - 1]; if (cur && (cur + ' ' + w).length > max) lines.push(w); else lines[lines.length - 1] = cur ? cur + ' ' + w : w; }
+  return lines;
+}
+function hbar(id, rows, { valueKey, label, color, highlight, unit = '', tooltip, onClick, fadeSmall = false }) {
+  cardState(id, { empty: !rows.length });
+  upsert(id, {
+    type: 'bar',
+    data: { labels: rows.map(r => r.d ?? r.lga), datasets: [{
+      label, data: rows.map(r => r[valueKey]), borderRadius: 5, maxBarThickness: 26,
+      backgroundColor: rows.map(r => {
+        const name = r.d ?? r.lga;
+        if (highlight && name === highlight) return C.lime;
+        if (/^(unknown|not known)$/i.test(name)) return C.grey;
+        if (fadeSmall && r.p != null && r.p < SMALL_N) return color + '55';
+        return color;
+      })
+    }]},
+    options: {
+      indexAxis: 'y',
+      onClick: onClick ? (e, els) => { if (els.length) onClick(rows[els[0].index]); } : undefined,
+      onHover: onClick ? (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; } : undefined,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => tooltip(rows[c.dataIndex]) } } },
+      scales: {
+        x: { ...softGrid, beginAtZero: true, ticks: { callback: v => fmt(v) + unit } },
+        y: { ...gridless, ticks: { color: C.ink, autoSkip: false, font: { size: 11 }, callback(v) { return wrapLabel(this.getLabelForValue(v)); } } }
+      }
+    }
+  });
+}
+
+function renderUser(rows) {
+  rows = [...rows].sort((a, b) => b.rate - a.rate);
+  hbar('cUser', rows, { valueKey: 'rate', label: 'Killed per 100 people', color: C.coral, unit: '',
+    tooltip: r => [` ${r.rate.toFixed(2)} killed per 100 people`, ` ${fmt(r.k)} killed of ${fmt(r.p)} people`] });
+}
+function renderLga(rows) {
+  const sel = $('fLga').value;
+  hbar('cLga', rows, { valueKey: 'c', label: 'Crashes', color: C.violet, highlight: sel,
+    tooltip: r => [` ${fmt(r.c)} crashes`, ` ${fmt(r.k)} killed`],
+    onClick: factsReady ? r => { $('fLga').value = ($('fLga').value === r.lga) ? '' : r.lga; refresh(); } : null });
+}
+function renderCond(id, rows) {
+  rows = [...rows].sort((a, b) => {
+    const ua = /^unknown$/i.test(a.d), ub = /^unknown$/i.test(b.d);
+    return ua !== ub ? (ua ? 1 : -1) : b.rate - a.rate;
+  });
+  hbar(id, rows, { valueKey: 'rate', label: 'Killed per 100 people', color: C.amber, fadeSmall: true,
+    tooltip: r => {
+      const out = [` ${(r.rate ?? 0).toFixed(2)} killed per 100 people`, ` ${fmt(r.k)} killed in ${fmt(r.c)} crashes`];
+      if (r.p != null) out.push(` ${fmt(r.p)} people involved${r.p < SMALL_N ? ' (small sample)' : ''}`);
+      return out;
+    } });
+}
+
+/* ---------- render passes ---------- */
+async function renderFromMarts() {
+  const [kpi] = await q(MART.kpi);
+  renderKpis(kpi);
+  renderYear(await q(MART.year));
+  renderTime(await q(MART.time));
+  renderLga(await q(MART.lga));
+  renderCond('cLight', await q(MART.light));
+  const users = await q(`SELECT road_user_type_desc d, persons::INT p, persons_killed::INT k, fatality_rate_pct::DOUBLE rate FROM read_parquet('mart.mart_road_user_risk.parquet')`);
+  renderUser(users);
+}
+
+async function renderFromFacts() {
+  const seq = ++renderSeq;
+  const w = where(), wNoLga = where({ ignoreLga: true });
+  const [kpi] = await q(FACT.kpi(w));
+  const year = await q(FACT.year(w));
+  const time = await q(FACT.time(w));
+  const lga = await q(FACT.lga(wNoLga));
+  const light = await q(FACT.cond('light', w));
+  const surf = await q(FACT.cond('surface', w));
+  if (seq !== renderSeq) return; // a newer filter change superseded this one
+  renderKpis(kpi); renderYear(year); renderTime(time); renderLga(lga);
+  renderCond('cLight', light); renderCond('cSurf', surf);
+  if (mapState) await renderMap();
+}
+
+async function refresh() {
+  if (!factsReady) return;
+  $('fReset').disabled = !isFiltered();
+  try { await renderFromFacts(); }
+  catch (e) { showError('Query failed', e); }
+}
+
+/* ---------- facts ---------- */
+async function loadFacts() {
+  status('Loading row-level crash data (fact_accident + dimensions)…');
+  await conn.query(`
+    CREATE OR REPLACE TABLE fa AS
+    SELECT
+      (f.date_key // 10000)::INT                      AS yr,
+      f.date_key::INT                                 AS date_key,
+      f.severity_key::INT                             AS sev,
+      coalesce(t.time_band, 'Unknown')                AS time_band,
+      coalesce(t.is_peak, false)                      AS is_peak,
+      coalesce(lc.light_condition_desc, 'Unknown')    AS light,
+      coalesce(sc.surface_condition_desc, 'Unknown')  AS surface,
+      coalesce(l.LGA_NAME, 'Unknown')                 AS lga,
+      l.LATITUDE::DOUBLE                              AS lat,
+      l.LONGITUDE::DOUBLE                             AS lon,
+      coalesce(f.no_killed, 0)::INT                   AS killed,
+      coalesce(f.no_persons, 0)::INT                  AS persons
+    FROM read_parquet('gold.fact_accident.parquet') f
+    LEFT JOIN read_parquet('gold.dim_time.parquet') t               ON f.time_key = t.time_key
+    LEFT JOIN read_parquet('gold.dim_light_condition.parquet') lc   ON f.light_condition_key = lc.light_condition_key
+    LEFT JOIN read_parquet('gold.dim_surface_condition.parquet') sc ON f.surface_condition_key = sc.surface_condition_key
+    LEFT JOIN read_parquet('gold.dim_location.parquet') l           ON f.location_key = l.location_key`);
+
+  const [m] = await q(`SELECT min(yr)::INT lo, max(yr)::INT hi, max(date_key)::INT maxd, count(*)::INT n FROM fa`);
+  meta.minYear = m.lo; meta.maxYear = m.hi; meta.maxDate = m.maxd; meta.rows = m.n;
+  const md = String(m.maxd), mm = +md.slice(4, 6), dd = +md.slice(6, 8);
+  meta.partialYear = (mm === 12 && dd === 31) ? null : m.hi;
+  meta.partialMonth = MONTHS[mm - 1];
+
+  const sev = await q(`SELECT s.severity_key::INT k, s.severity_desc d, count(f.sev)::INT n
+      FROM read_parquet('gold.dim_severity.parquet') s LEFT JOIN fa f ON f.sev = s.severity_key GROUP BY 1, 2 HAVING count(f.sev) > 0 ORDER BY (k < 0), k`);
+  const lgas = await q(`SELECT lga, count(*)::INT n FROM fa GROUP BY 1 ORDER BY (lga = 'Unknown'), lga`);
+
+  const yrOpts = []; for (let y = m.lo; y <= m.hi; y++) yrOpts.push(`<option value="${y}">${y}${y === meta.partialYear ? ' (partial)' : ''}</option>`);
+  $('fFrom').innerHTML = yrOpts.join(''); $('fTo').innerHTML = yrOpts.join('');
+  $('fFrom').value = m.lo; $('fTo').value = m.hi;
+  $('fSev').innerHTML = '<option value="">All severities</option>' + sev.map(s => `<option value="${s.k}">${html(s.d)}</option>`).join('');
+  $('fLga').innerHTML = '<option value="">All LGAs</option>' + lgas.map(l => `<option value="${html(l.lga)}">${html(l.lga === 'Unknown' ? 'Unknown (no location)' : titleCase(l.lga))}</option>`).join('');
+
+  factsReady = true;
+  ['fFrom', 'fTo', 'fSev', 'fLga'].forEach(id => { $(id).disabled = false; $(id).addEventListener('change', refresh); });
+  $('fReset').addEventListener('click', () => { $('fFrom').value = meta.minYear; $('fTo').value = meta.maxYear; $('fSev').value = ''; $('fLga').value = ''; refresh(); });
+  $('fnote').textContent = `${fmt(m.n)} crashes loaded · filters live`; $('fnote').classList.add('ready');
+  $('mapBtn').disabled = false;
+}
+function titleCase(s) { return s.toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase()); }
+
+async function setAsOf() {
+  let published = '';
+  try {
+    const r = await fetch(new URL('data/gold.fact_accident.parquet', location.href).href, { method: 'HEAD', cache: 'no-cache' });
+    const lm = r.headers.get('last-modified');
+    if (lm) published = new Date(lm).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch { /* header is optional */ }
+  const md = String(meta.maxDate);
+  const asOf = new Date(+md.slice(0, 4), +md.slice(4, 6) - 1, +md.slice(6, 8)).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+  $('asof').innerHTML = `Data as of <b>${asOf}</b> (latest crash in the data)` + (published ? ` · published <b>${published}</b>` : '') + ` · ${fmt(meta.rows)} crashes, ${meta.minYear}–${meta.maxYear}`;
+  if (meta.partialYear) { const b = $('partialBadge'); b.hidden = false; b.textContent = `${meta.partialYear} partial · Jan–${meta.partialMonth}`; }
+}
+
+/* ---------- map (lazy) ---------- */
+function loadCss(href) { return new Promise((res, rej) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = res; l.onerror = () => rej(new Error('Could not load ' + href)); document.head.appendChild(l); }); }
+function loadJs(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); }); }
+async function openMap() {
+  $('mapBtn').disabled = true; $('mapBtn').textContent = 'Loading map…';
+  try {
+    await Promise.all([
+      loadCss('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'),
+      loadCss('https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css'),
+      loadCss('https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css'),
+      loadJs('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js')
+    ]);
+    await loadJs('https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js');
+    $('mapGate').style.display = 'none'; $('map').style.display = 'block';
+    const map = L.map('map', { preferCanvas: true, scrollWheelZoom: false }).setView([-37.2, 144.8], 7);
+    // Esri Dark Gray Canvas: dark basemap that needs no API key (CARTO's now does)
+    const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+    L.tileLayer(esri + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16, attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; OpenStreetMap contributors'
+    }).addTo(map);
+    map.createPane('labels'); map.getPane('labels').style.zIndex = 350; map.getPane('labels').style.pointerEvents = 'none'; // above tiles, below crash points
+    L.tileLayer(esri + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, pane: 'labels' }).addTo(map);
+    mapState = { map, layer: null };
+    await renderMap();
+  } catch (e) {
+    $('mapBtn').disabled = false; $('mapBtn').textContent = 'Show crash map';
+    showError('Map failed to load', e, 'The map needs Leaflet from cdn.jsdelivr.net and tiles from server.arcgisonline.com.');
+  }
+}
+async function renderMap() {
+  const w = where();
+  const [cnt] = await q(`SELECT count(*)::INT n, (count(*) FILTER (WHERE lat IS NOT NULL AND lon IS NOT NULL))::INT located FROM fa ${w}`);
+  const pts = await q(`SELECT lat, lon, sev, lga, date_key FROM fa ${w ? w + ' AND' : 'WHERE'} lat IS NOT NULL AND lon IS NOT NULL
+      ORDER BY CASE WHEN sev < 1 THEN 9 ELSE sev END, date_key DESC LIMIT ${MAP_CAP}`);
+  const { map } = mapState;
+  if (mapState.layer) map.removeLayer(mapState.layer);
+  const sevColor = { 1: C.coral, 2: C.amber, 3: C.sky, 4: C.violet };
+  const sevName = { 1: 'Fatal', 2: 'Serious injury', 3: 'Other injury', 4: 'Non injury', '-1': 'Unknown' };
+  const layer = L.markerClusterGroup({ chunkedLoading: true, showCoverageOnHover: false, maxClusterRadius: 50 });
+  const markers = pts.map(p => {
+    const d = String(p.date_key);
+    return L.circleMarker([p.lat, p.lon], { radius: 5, weight: 1, color: '#0c0d10', fillColor: sevColor[p.sev] || C.grey, fillOpacity: .9 })
+      .bindPopup(`<b>${html(sevName[p.sev] || 'Unknown')}</b><br>${html(titleCase(p.lga))}<br>${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}`);
+  });
+  layer.addLayers(markers);
+  map.addLayer(layer);
+  mapState.layer = layer;
+  // bounds from the data itself: with chunkedLoading the layer may not have its markers yet
+  if (pts.length) map.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])), { padding: [20, 20], maxZoom: 13 });
+  const b = $('mapBadge'); b.hidden = false;
+  b.textContent = pts.length < cnt.located ? `Showing ${fmt(pts.length)} of ${fmt(cnt.located)}` : `${fmt(pts.length)} crashes`;
+  const noLoc = cnt.n - cnt.located;
+  $('mapFoot').textContent = (pts.length < cnt.located ? `Capped at ${fmt(MAP_CAP)} points, most severe first; narrow the filters to see everything. ` : '') +
+    (noLoc ? `${fmt(noLoc)} crash${noLoc === 1 ? '' : 'es'} without coordinates are not mapped.` : '') +
+    ' Colours: fatal (red), serious (amber), other injury (blue), non injury (violet).';
+}
+
+/* ---------- boot ---------- */
+async function main() {
+  try {
+    await window.__libs;
+    setupChartDefaults();
+    await initDuckDB();
+  } catch (e) {
+    return showError('Could not start the dashboard', e, e.hint || 'Check your connection; DuckDB-Wasm and Chart.js load from cdn.jsdelivr.net.');
+  }
+  try {
+    status('Reading pre-aggregated marts…');
+    await renderFromMarts();
+  } catch (e) {
+    return showError('Could not read the mart Parquet files', e, 'Expected them under ./data/ next to this page.');
+  }
+  try {
+    await loadFacts();
+    await setAsOf();
+    await renderFromFacts();
+    statusDone();
+  } catch (e) {
+    cardState('cSurf', { loading: false, empty: true });
+    showError('Could not load row-level crash data', e, 'The overview above is from the marts; filters stay disabled.');
+  }
+}
+$('mapBtn').addEventListener('click', openMap);
+main();
+</script>
+</body>
+</html>
