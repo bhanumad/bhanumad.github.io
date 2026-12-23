@@ -135,6 +135,21 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
 .psz{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .pnum{font-family:var(--mono);font-size:12px;color:var(--ink);padding:0 4px;white-space:nowrap}
 #csvBtn{min-height:34px;padding:6px 12px;font-size:12px}
+#tableCard{scroll-margin-top:84px}
+.tbl tr.hl td,.tbl tr.hl td:first-child{background:rgba(198,244,50,.09)}
+.focus{border:1px solid #556b1c;background:rgba(198,244,50,.05);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.focus .fh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.focus .ft{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+.focus h3{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.focus h3 .sev i{width:10px;height:10px}
+.focus h3 .ty::before{content:'· ';color:var(--faint)}
+.focus .fbtns{display:flex;gap:8px;flex-wrap:wrap}
+.focus .fbtns button{min-height:34px;padding:6px 12px;font-size:12px}
+.focus .sum{font-size:15px;line-height:1.6;color:var(--ink);margin:12px 0 16px;max-width:920px}
+.focus dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 20px}
+.focus dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.focus dd{font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.focus dd.k{color:var(--coral);font-weight:700}
 
 /* notes */
 .notes{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 50px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;font-size:13px;color:var(--muted)}
@@ -166,6 +181,14 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
   .pager{flex-direction:column;align-items:stretch}
   .pctl{justify-content:space-between}
   .pctl .psz,#pFirst,#pLast{display:none}
+  #tableCard{scroll-margin-top:12px}
+  .focus{padding:14px}
+  .focus h3{flex-direction:column;align-items:flex-start;gap:2px}
+  .focus h3 .ty{font-size:16px;color:var(--muted)}
+  .focus h3 .ty::before{content:''}
+  .focus .fbtns{width:100%}
+  .focus .fbtns button{flex:1 1 auto}
+  .focus dl{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -238,15 +261,26 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
       <p class="foot">Faded bars are small samples (under 1,000 people), so treat their rates with caution.</p>
     </article>
 
+    <article class="card c12">
+      <div class="ch"><div><h2>Crash map</h2><p>Clustered crash locations for the current filters, most severe first. Click a point to see that crash in the table below.</p></div><span class="badge" id="mapBadge" hidden></span></div>
+      <div class="mapgate" id="mapGate">
+        <span>The map loads Leaflet and map tiles on demand, to keep the first load fast.</span>
+        <button type="button" class="primary" id="mapBtn" disabled>Show crash map</button>
+      </div>
+      <div id="map" aria-label="Crash locations map"></div>
+      <p class="foot" id="mapFoot"></p>
+    </article>
+
     <article class="card c12" id="tableCard">
       <div class="ch">
-        <div><h2>Crash records</h2><p>Every crash that matches the filters above. Click a column heading to sort.</p></div>
+        <div><h2>Crash records</h2><p>Every crash that matches the filters. Click a column heading to sort, or a point on the map to see one crash in detail.</p></div>
         <button type="button" class="ghost" id="csvBtn" disabled>Download CSV</button>
       </div>
+      <div class="focus" id="focus" hidden aria-live="polite"></div>
       <div class="tbl-wrap" id="tblWrap" tabindex="0" aria-label="Crash records table, scrolls sideways on small screens">
         <table class="tbl" id="tbl">
           <thead><tr id="tblHead"></tr></thead>
-          <tbody id="tblBody"><tr><td class="tbl-msg" colspan="13">Waiting for row-level data…</td></tr></tbody>
+          <tbody id="tblBody"><tr><td class="tbl-msg" colspan="17">Waiting for row-level data…</td></tr></tbody>
         </table>
       </div>
       <div class="pager">
@@ -261,16 +295,6 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
           <button type="button" class="ghost" id="pLast" disabled aria-label="Last page">»</button>
         </div>
       </div>
-    </article>
-
-    <article class="card c12">
-      <div class="ch"><div><h2>Crash map</h2><p>Clustered crash locations for the current filters, most severe first.</p></div><span class="badge" id="mapBadge" hidden></span></div>
-      <div class="mapgate" id="mapGate">
-        <span>The map loads Leaflet and map tiles on demand, to keep the first load fast.</span>
-        <button type="button" class="primary" id="mapBtn" disabled>Show crash map</button>
-      </div>
-      <div id="map" aria-label="Crash locations map"></div>
-      <p class="foot" id="mapFoot"></p>
     </article>
   </section>
 
@@ -296,6 +320,7 @@ window.__libs = new Promise((resolve, reject) => {
 const DUCKDB_VERSION = '1.29.0';
 const FILES = [
   'gold.fact_accident', 'gold.dim_location', 'gold.dim_time', 'gold.dim_severity', 'gold.dim_accident_type',
+  'gold.dim_dca', 'gold.dim_road_geometry', 'gold.dim_atmospheric_cond',
   'gold.dim_light_condition', 'gold.dim_surface_condition',
   'mart.mart_crashes_by_lga_year', 'mart.mart_crashes_by_time', 'mart.mart_road_user_risk',
   'mart.mart_conditions_risk', 'mart.mart_monthly_trend'
@@ -570,13 +595,66 @@ const fmtHour = h => h < 0 ? '—' : `${String(h).padStart(2, '0')}:00`;
 const COLS = [
   ['date', 'Date', 'date_key', false], ['hr', 'Hour', 'hr', false], ['acc_no', 'Crash no.', 'acc_no', false],
   ['lga', 'LGA', "CASE WHEN lga = 'Unknown' THEN 'ZZZ' ELSE lga END", false],
+  ['road', 'Road', "coalesce(road, 'ZZZ')", false],
   ['sev', 'Severity', 'CASE WHEN sev < 1 THEN 9 ELSE sev END', false], ['acc_type', 'Crash type', 'acc_type', false],
-  ['light', 'Light', 'light', false], ['surface', 'Surface', 'surface', false],
+  ['dca', 'What happened', 'dca', false], ['geom', 'Road layout', 'geom', false],
+  ['light', 'Light', 'light', false], ['surface', 'Surface', 'surface', false], ['weather', 'Weather', 'weather', false],
   ['speed', 'Speed zone', 'CASE WHEN speed IS NULL OR speed > 200 THEN 1000 + coalesce(speed, 999) ELSE speed END', true],
   ['vehicles', 'Vehicles', 'vehicles', true], ['persons', 'People', 'persons', true],
   ['serious', 'Serious inj.', 'serious', true], ['killed', 'Killed', 'killed', true]
 ];
-const tbl = { page: 0, size: 25, sort: 'date', dir: 'DESC', total: 0, seq: 0 };
+const TABLE_FIELDS = 'acc_no, date_key, hr, lga, road, sev, sev_desc, acc_type, dca, geom, light, surface, weather, speed, vehicles, persons, serious, killed, lat, lon';
+// focus = one crash picked on the map; it overrides the filters for the table until cleared
+const tbl = { page: 0, size: 25, sort: 'date', dir: 'DESC', total: 0, seq: 0, focus: null };
+const tableWhere = () => tbl.focus ? `WHERE acc_no = '${esc(tbl.focus)}'` : where();
+const sentenceCase = s => { s = String(s ?? '').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
+const placeName = r => r.lga === 'Unknown' ? 'Unknown' : titleCase(r.lga);
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+const article = w => /^[aeiou]/i.test(w) ? 'an' : 'a';
+
+function crashSummary(r) {
+  const s = String(r.date_key);
+  const day = new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))
+    .toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const when = day + (r.hr >= 0 ? `, around ${fmtHour(r.hr)}` : '');
+  const sev = r.sev_desc.toLowerCase();
+  const where = r.road ? `on ${titleCase(r.road)}, ${placeName(r)}` : `in ${placeName(r)} (road not recorded)`;
+  return `${when}: ${article(sev)} ${sev} crash ${where}. ${r.acc_type}: ${sentenceCase(r.dca).replace(/\.$/, '')}. ` +
+    `${r.geom}. Conditions: ${r.light.toLowerCase()}, ${r.surface.toLowerCase()} road, ${r.weather.toLowerCase()} weather, ${speedLabel(r.speed)} zone. ` +
+    `${plural(r.vehicles, 'vehicle', 'vehicles')} and ${plural(r.persons, 'person', 'people')} involved: ${fmt(r.killed)} killed, ${fmt(r.serious)} seriously injured.`;
+}
+function renderFocus(r) {
+  const box = $('focus');
+  if (!tbl.focus || !r) { box.hidden = true; box.innerHTML = ''; return; }
+  const field = (label, value, cls = '') => `<div><dt>${label}</dt><dd class="${cls}">${html(value)}</dd></div>`;
+  box.innerHTML = `
+    <div class="fh">
+      <div><span class="ft">Selected on the map · ${html(r.acc_no)}</span>
+        <h3><span class="sev"><i style="background:${SEV_COLOR[r.sev] || C.grey}"></i>${html(r.sev_desc)}</span><span class="ty">${html(r.acc_type)}</span></h3></div>
+      <div class="fbtns"><button type="button" class="ghost" data-act="map">↑ Back to map</button><button type="button" class="ghost" data-act="clear">Show all matching crashes ✕</button></div>
+    </div>
+    <p class="sum">${html(crashSummary(r))}</p>
+    <dl>
+      ${field('When', `${fmtDate(r.date_key)} ${fmtHour(r.hr)}`)}
+      ${field('Where', r.road ? `${titleCase(r.road)}, ${placeName(r)}` : `${placeName(r)} (road not recorded)`)}
+      ${field('What happened', sentenceCase(r.dca))}
+      ${field('Road layout', r.geom)}
+      ${field('Light', r.light)}
+      ${field('Surface', r.surface)}
+      ${field('Weather', r.weather)}
+      ${field('Speed zone', speedLabel(r.speed))}
+      ${field('Vehicles · people', `${fmt(r.vehicles)} · ${fmt(r.persons)}`)}
+      ${field('Killed · seriously injured', `${fmt(r.killed)} · ${fmt(r.serious)}`, r.killed ? 'k' : '')}
+      ${r.lat != null ? field('Coordinates', `${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}`) : ''}
+    </dl>`;
+  box.hidden = false;
+}
+async function focusCrash(accNo) {
+  tbl.focus = accNo; tbl.page = 0;
+  try { await renderTable(); } catch (e) { return showError('Table query failed', e); }
+  $('tableCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+function clearFocus() { tableAction(() => { tbl.focus = null; tbl.page = 0; }); }
 
 function buildTableHead() {
   $('tblHead').innerHTML = COLS.map(([k, label, , num]) => {
@@ -593,31 +671,32 @@ function tableOrder() {
 async function renderTable() {
   if (!factsReady) return;
   const seq = ++tbl.seq;
-  const w = where();
+  const w = tableWhere();
   const [{ n }] = await q(`SELECT count(*)::INT n FROM fa ${w}`);
   const pages = Math.max(1, Math.ceil(n / tbl.size));
   if (tbl.page >= pages) tbl.page = pages - 1;
-  const rows = await q(`SELECT acc_no, date_key, hr, lga, sev, sev_desc, acc_type, light, surface, speed, vehicles, persons, serious, killed
-      FROM fa ${w} ${tableOrder()} LIMIT ${tbl.size} OFFSET ${tbl.page * tbl.size}`);
+  const rows = await q(`SELECT ${TABLE_FIELDS} FROM fa ${w} ${tableOrder()} LIMIT ${tbl.size} OFFSET ${tbl.page * tbl.size}`);
   if (seq !== tbl.seq) return;
   tbl.total = n;
   buildTableHead();
+  renderFocus(rows[0]);
   const num = (v, cls = '') => `<td class="num ${v === 0 ? 'zero' : cls}">${fmt(v)}</td>`;
-  $('tblBody').innerHTML = rows.length ? rows.map(r => `<tr>
+  $('tblBody').innerHTML = rows.length ? rows.map(r => `<tr${tbl.focus ? ' class="hl"' : ''}>
       <td class="mono">${fmtDate(r.date_key)}</td><td class="mono">${fmtHour(r.hr)}</td><td class="mono">${html(r.acc_no)}</td>
-      <td>${html(r.lga === 'Unknown' ? 'Unknown' : titleCase(r.lga))}</td>
+      <td>${html(placeName(r))}</td><td class="${r.road ? '' : 'zero'}">${html(r.road ? titleCase(r.road) : '—')}</td>
       <td><span class="sev"><i style="background:${SEV_COLOR[r.sev] || C.grey}"></i>${html(r.sev_desc)}</span></td>
-      <td>${html(r.acc_type)}</td><td>${html(r.light)}</td><td>${html(r.surface)}</td>
+      <td>${html(r.acc_type)}</td><td>${html(sentenceCase(r.dca))}</td><td>${html(r.geom)}</td>
+      <td>${html(r.light)}</td><td>${html(r.surface)}</td><td>${html(r.weather)}</td>
       <td class="num">${speedLabel(r.speed)}</td>${num(r.vehicles)}${num(r.persons)}${num(r.serious)}${num(r.killed, 'k')}</tr>`).join('')
-    : `<tr><td class="tbl-msg" colspan="${COLS.length}">No crashes match these filters.</td></tr>`;
+    : `<tr><td class="tbl-msg" colspan="${COLS.length}">${tbl.focus ? 'That crash is no longer available.' : 'No crashes match these filters.'}</td></tr>`;
   const from = n ? tbl.page * tbl.size + 1 : 0, to = Math.min(n, (tbl.page + 1) * tbl.size);
-  $('pInfo').textContent = n ? `Showing ${fmt(from)}–${fmt(to)} of ${fmt(n)} crashes` : 'No crashes';
+  $('pInfo').textContent = tbl.focus ? 'Showing 1 crash selected on the map' : n ? `Showing ${fmt(from)}–${fmt(to)} of ${fmt(n)} crashes` : 'No crashes';
   $('pNum').textContent = `Page ${fmt(tbl.page + 1)} of ${fmt(pages)}`;
   $('pFirst').disabled = $('pPrev').disabled = tbl.page === 0;
   $('pLast').disabled = $('pNext').disabled = tbl.page >= pages - 1;
   $('pSize').disabled = false;
   $('csvBtn').disabled = n === 0;
-  $('csvBtn').textContent = n ? `Download CSV (${fmt(n)} rows)` : 'Download CSV';
+  $('csvBtn').textContent = n ? `Download CSV (${plural(n, 'row', 'rows')})` : 'Download CSV';
 }
 async function tableAction(fn) {
   fn();
@@ -640,25 +719,30 @@ function setupTable() {
   $('pLast').addEventListener('click', () => tableAction(() => { tbl.page = Math.ceil(tbl.total / tbl.size) - 1; }));
   $('pSize').addEventListener('change', () => tableAction(() => { tbl.size = +$('pSize').value; tbl.page = 0; }));
   $('csvBtn').addEventListener('click', downloadCsv);
+  $('focus').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    if (b.dataset.act === 'clear') clearFocus();
+    if (b.dataset.act === 'map') $('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
 }
 async function downloadCsv() {
   const btn = $('csvBtn'), label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Preparing CSV…';
   try {
-    const rows = await q(`SELECT acc_no, date_key, hr, lga, sev_desc, acc_type, light, surface, speed, vehicles, persons, serious, killed, lat, lon
-        FROM fa ${where()} ${tableOrder()}`);
+    const rows = await q(`SELECT ${TABLE_FIELDS} FROM fa ${tableWhere()} ${tableOrder()}`);
     const cell = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const head = ['crash_no', 'date', 'hour', 'lga', 'severity', 'crash_type', 'light_condition', 'surface_condition', 'speed_zone', 'vehicles', 'people', 'seriously_injured', 'killed', 'latitude', 'longitude'];
+    const head = ['crash_no', 'date', 'hour', 'lga', 'road', 'severity', 'crash_type', 'what_happened', 'road_layout', 'light_condition', 'surface_condition', 'weather',
+      'speed_zone', 'vehicles', 'people', 'seriously_injured', 'killed', 'latitude', 'longitude'];
     const lines = [head.join(',')];
     for (const r of rows) {
       const d = String(r.date_key);
-      lines.push([r.acc_no, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`, r.hr < 0 ? '' : r.hr, r.lga, r.sev_desc, r.acc_type, r.light, r.surface,
-        speedLabel(r.speed), r.vehicles, r.persons, r.serious, r.killed, r.lat ?? '', r.lon ?? ''].map(cell).join(','));
+      lines.push([r.acc_no, `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`, r.hr < 0 ? '' : r.hr, r.lga, r.road ?? '', r.sev_desc, r.acc_type, r.dca, r.geom,
+        r.light, r.surface, r.weather, speedLabel(r.speed), r.vehicles, r.persons, r.serious, r.killed, r.lat ?? '', r.lon ?? ''].map(cell).join(','));
     }
     const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `araap_crashes_${filterLabel().replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').toLowerCase() || 'all'}.csv`;
+    a.download = tbl.focus ? `araap_crash_${tbl.focus}.csv` : `araap_crashes_${filterLabel().replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').toLowerCase() || 'all'}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   } catch (e) { showError('CSV export failed', e); }
@@ -667,7 +751,7 @@ async function downloadCsv() {
 
 async function refresh() {
   if (!factsReady) return;
-  tbl.page = 0; // new filters start the table from the first page
+  tbl.page = 0; tbl.focus = null; // new filters start the table fresh and release any crash picked on the map
   $('fReset').disabled = !isFiltered();
   try { await renderFromFacts(); }
   catch (e) { showError('Query failed', e); }
@@ -698,8 +782,16 @@ async function loadFacts() {
       coalesce(aty.accident_type_desc, 'Unknown')     AS acc_type,
       TRY_CAST(f.speed_zone AS INT)                   AS speed,
       coalesce(f.no_of_vehicles, 0)::INT              AS vehicles,
-      coalesce(f.no_inj_serious, 0)::INT              AS serious
+      coalesce(f.no_inj_serious, 0)::INT              AS serious,
+      -- "why / what / where" context for the crash detail view
+      coalesce(dca.dca_desc, 'Unknown')               AS dca,
+      coalesce(rg.road_geometry_desc, 'Unknown')      AS geom,
+      coalesce(ac.atmospheric_cond_desc, 'Unknown')   AS weather,
+      nullif(trim(concat_ws(' ', l.ROAD_NAME, l.ROAD_TYPE)), '') AS road
     FROM read_parquet('gold.fact_accident.parquet') f
+    LEFT JOIN read_parquet('gold.dim_dca.parquet') dca              ON f.dca_key = dca.dca_key
+    LEFT JOIN read_parquet('gold.dim_road_geometry.parquet') rg     ON f.road_geometry_key = rg.road_geometry_key
+    LEFT JOIN read_parquet('gold.dim_atmospheric_cond.parquet') ac  ON f.atmospheric_cond_key = ac.atmospheric_cond_key
     LEFT JOIN read_parquet('gold.dim_severity.parquet') sv          ON f.severity_key = sv.severity_key
     LEFT JOIN read_parquet('gold.dim_accident_type.parquet') aty    ON f.accident_type_key = aty.accident_type_key
     LEFT JOIN read_parquet('gold.dim_time.parquet') t               ON f.time_key = t.time_key
@@ -768,6 +860,7 @@ async function openMap() {
     map.createPane('labels'); map.getPane('labels').style.zIndex = 350; map.getPane('labels').style.pointerEvents = 'none'; // above tiles, below crash points
     L.tileLayer(esri + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, pane: 'labels' }).addTo(map);
     mapState = { map, layer: null };
+    window.araapMap = map; // read-only handle, used by automated tests to click a specific crash
     await renderMap();
   } catch (e) {
     $('mapBtn').disabled = false; $('mapBtn').textContent = 'Show crash map';
@@ -777,7 +870,7 @@ async function openMap() {
 async function renderMap() {
   const w = where();
   const [cnt] = await q(`SELECT count(*)::INT n, (count(*) FILTER (WHERE lat IS NOT NULL AND lon IS NOT NULL))::INT located FROM fa ${w}`);
-  const pts = await q(`SELECT lat, lon, sev, lga, date_key FROM fa ${w ? w + ' AND' : 'WHERE'} lat IS NOT NULL AND lon IS NOT NULL
+  const pts = await q(`SELECT acc_no, lat, lon, sev, lga, date_key FROM fa ${w ? w + ' AND' : 'WHERE'} lat IS NOT NULL AND lon IS NOT NULL
       ORDER BY CASE WHEN sev < 1 THEN 9 ELSE sev END, date_key DESC LIMIT ${MAP_CAP}`);
   const { map } = mapState;
   if (mapState.layer) map.removeLayer(mapState.layer);
@@ -786,8 +879,9 @@ async function renderMap() {
   const layer = L.markerClusterGroup({ chunkedLoading: true, showCoverageOnHover: false, maxClusterRadius: 50 });
   const markers = pts.map(p => {
     const d = String(p.date_key);
-    return L.circleMarker([p.lat, p.lon], { radius: 5, weight: 1, color: '#0c0d10', fillColor: sevColor[p.sev] || C.grey, fillOpacity: .9 })
-      .bindPopup(`<b>${html(sevName[p.sev] || 'Unknown')}</b><br>${html(titleCase(p.lga))}<br>${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}`);
+    return L.circleMarker([p.lat, p.lon], { radius: 6, weight: 1, color: '#0c0d10', fillColor: sevColor[p.sev] || C.grey, fillOpacity: .9 })
+      .bindPopup(`<b>${html(sevName[p.sev] || 'Unknown')}</b> · ${html(p.acc_no)}<br>${html(titleCase(p.lga))}<br>${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}<br><span style="color:${C.lime}">Full details in the table below ↓</span>`)
+      .on('click', () => focusCrash(p.acc_no));
   });
   layer.addLayers(markers);
   map.addLayer(layer);
