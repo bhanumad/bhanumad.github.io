@@ -233,6 +233,7 @@ main.wrap{padding-bottom:70px}
   .ask-fab{right:14px;bottom:14px;padding:10px 16px}
   .askp{width:100vw;border-left:0}
   .askf{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .askf input{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -393,7 +394,8 @@ main.wrap{padding-bottom:70px}
   /* open / close */
   function openPanel() {
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false'); fab.setAttribute('aria-expanded', 'true');
-    setTimeout(() => q.focus(), 60);
+    // On touch screens, don't pop the keyboard over the example questions; focus the panel instead.
+    setTimeout(() => (matchMedia('(pointer: coarse)').matches ? $('askClose') : q).focus(), 60);
   }
   function closePanel() {
     if (!panel.classList.contains('open')) return;
