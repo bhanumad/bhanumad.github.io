@@ -151,6 +151,29 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
 .focus dd{font-size:14px;margin-top:2px;overflow-wrap:anywhere}
 .focus dd.k{color:var(--coral);font-weight:700}
 
+/* ask the data */
+.ask{margin-top:16px;padding:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.askf{display:flex;gap:10px;margin-top:4px}
+.askf input{flex:1;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;min-height:44px}
+.askf input:focus{outline:2px solid var(--lime);outline-offset:1px;border-color:transparent}
+.askf button{min-width:84px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:30px;padding:5px 11px;font-size:12px;border-radius:999px;color:var(--muted);background:transparent}
+.chip:hover{color:var(--ink);border-color:var(--muted)}
+.askout{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.askout .aq{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.askout .aa{font-size:16px;line-height:1.6;margin-top:6px;max-width:900px}
+.askout .aa.wait{color:var(--muted);display:flex;align-items:center;gap:10px}
+.askout .aa.bad{color:var(--coral)}
+.askout details{margin-top:12px}
+.askout summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.askout summary:hover{color:var(--ink)}
+.askout pre{margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--lime);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.askout .tbl-wrap{margin-top:8px;max-height:300px;overflow:auto}
+.askout .tbl th.num{text-align:right}
+.askout .tbl th,.askout .tbl td{white-space:normal}
+
 /* notes */
 .notes{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 50px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;font-size:13px;color:var(--muted)}
 .notes h3{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px;font-weight:500}
@@ -189,6 +212,9 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
   .focus .fbtns{width:100%}
   .focus .fbtns button{flex:1 1 auto}
   .focus dl{grid-template-columns:1fr 1fr}
+  .ask{padding:14px 12px}
+  .askf{flex-direction:column}
+  .chip{text-align:left;max-width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -202,7 +228,7 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
       <a class="back" href="./">← bhanuchandu.com</a>
     </div>
     <h1>Victoria's road crashes: where, when <em>and who.</em></h1>
-    <p class="lede">An interactive view of the ARAAP gold layer. Every number is computed <em>in your browser</em> with DuckDB-Wasm, reading Parquet files straight from this site, with no backend.</p>
+    <p class="lede">An interactive view of the ARAAP gold layer. Every chart and table is computed <em>in your browser</em> with DuckDB-Wasm, reading Parquet files straight from this site, with no backend. Or just ask it a question in plain English.</p>
     <p class="asof" id="asof"></p>
     <div class="status" id="status" role="status" aria-live="polite"><span class="spin"></span><span id="statusText">Starting DuckDB-Wasm…</span></div>
     <div class="err" id="err" role="alert"></div>
@@ -228,6 +254,22 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
     <div class="kpi red"><div class="k">Persons killed</div><div class="v" id="kKilled">–</div><div class="s" id="kKilledS">&nbsp;</div></div>
     <div class="kpi"><div class="k">Fatal crashes</div><div class="v" id="kFatal">–</div><div class="s">crashes with at least one death</div></div>
     <div class="kpi lime"><div class="k">% fatal</div><div class="v" id="kPct">–</div><div class="s">of crashes in view</div></div>
+  </section>
+
+  <section class="card ask" id="ask" aria-labelledby="askTitle">
+    <div class="ch"><div><h2 id="askTitle">Ask the data</h2><p>Type a question in plain English. An AI model writes the SQL, a Cloudflare Worker runs it against the crash summaries, and you get the answer along with the query it used.</p></div><span class="badge">Workers AI · D1</span></div>
+    <form class="askf" id="askForm" autocomplete="off">
+      <label for="askQ" class="sr">Your question</label>
+      <input id="askQ" type="text" maxlength="300" placeholder="e.g. Which council area had the most crashes in 2024?" required>
+      <button type="submit" class="primary" id="askBtn">Ask</button>
+    </form>
+    <div class="chips" id="askChips">
+      <button type="button" class="chip">Which month in 2025 had the most crashes?</button>
+      <button type="button" class="chip">How many people died in Geelong in 2023?</button>
+      <button type="button" class="chip">What is the fatality rate for pedestrians?</button>
+      <button type="button" class="chip">Which day of the week has the most deaths?</button>
+    </div>
+    <div class="askout" id="askOut" aria-live="polite" hidden></div>
   </section>
 
   <section class="grid">
@@ -300,11 +342,60 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
 
   <section class="notes">
     <div><h3>About the data</h3>Victoria's public road-crash data (data.vic.gov.au), modelled into a star schema by the <em>ARAAP</em> pipeline on Microsoft Fabric: Bronze → Silver → Gold, plus pre-aggregated marts.</div>
-    <div><h3>How it works</h3>DuckDB-Wasm reads the Parquet files from <code style="font-family:var(--mono)">/data</code> using HTTP range requests. Marts draw the first view instantly; then the fact table loads into in-browser memory, and every filter re-runs SQL against it.</div>
+    <div><h3>How it works</h3>DuckDB-Wasm reads the Parquet files from <code style="font-family:var(--mono)">/data</code> using HTTP range requests. Marts draw the first view instantly; then the fact table loads into in-browser memory, and every filter re-runs SQL against it. The one exception is <em>Ask the data</em>: it sends your question to a Cloudflare Worker, where Workers AI writes a read-only query and runs it on a D1 copy of the marts.</div>
     <div><h3>Caveats</h3>Each dimension has an <em>Unknown</em> member for missing codes, and these are shown, not dropped. Fatality rates are persons killed per 100 people involved. The latest year is partial.</div>
   </section>
 </main>
 
+<script>
+/* Ask the data: independent of DuckDB, so it works even if the main dashboard fails to load. */
+(() => {
+  const API = 'https://araap-bot.bhanuchandu.workers.dev/ask';
+  const form = document.getElementById('askForm'), q = document.getElementById('askQ');
+  const btn = document.getElementById('askBtn'), out = document.getElementById('askOut');
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const cell = v => typeof v === 'number' ? v.toLocaleString('en-AU', { maximumFractionDigits: 2 }) : esc(v);
+  const label = k => esc(String(k).replace(/_/g, ' '));
+  let busy = false;
+
+  function rowsTable(rows) {
+    if (!rows || !rows.length) return '';
+    const cols = Object.keys(rows[0]);
+    const num = cols.map(c => rows.every(r => r[c] === null || typeof r[c] === 'number'));
+    return `<div class="tbl-wrap"><table class="tbl"><thead><tr>${cols.map((c, i) => `<th scope="col"${num[i] ? ' class="num"' : ''} style="padding:10px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)">${label(c)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r => `<tr>${cols.map((c, i) => `<td${num[i] ? ' class="num"' : ''}>${cell(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+
+  async function ask(question) {
+    question = question.trim();
+    if (!question || busy) return;
+    busy = true; btn.disabled = true; btn.textContent = 'Asking…';
+    out.hidden = false;
+    out.innerHTML = `<div class="aq">${esc(question)}</div><p class="aa wait"><span class="spin"></span>Writing a query and running it…</p>`;
+    try {
+      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 30000);
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }), signal: ctl.signal });
+      clearTimeout(timer);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `The service answered ${r.status}.`);
+      out.innerHTML = `<div class="aq">${esc(question)}</div><p class="aa">${esc(j.answer)}</p>` +
+        (j.sql ? `<details><summary>Show the SQL and ${j.rows.length === 1 ? '1 row' : `${j.rows.length} rows`}</summary><pre>${esc(j.sql.replace(/^SELECT \* FROM \(([\s\S]*)\) LIMIT \d+$/, '$1'))}</pre>${rowsTable(j.rows)}</details>` : '');
+    } catch (e) {
+      const msg = e.name === 'AbortError' ? 'That took too long. Please try again.'
+        : (e instanceof TypeError ? 'The question service is unreachable right now. The rest of the dashboard still works.' : e.message);
+      out.innerHTML = `<div class="aq">${esc(question)}</div><p class="aa bad">${esc(msg)}</p>`;
+    } finally {
+      busy = false; btn.disabled = false; btn.textContent = 'Ask';
+    }
+  }
+
+  form.addEventListener('submit', e => { e.preventDefault(); ask(q.value); });
+  document.getElementById('askChips').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    q.value = c.textContent; ask(c.textContent);
+  });
+})();
+</script>
 <script>
 /* Chart.js is a classic script; the DuckDB module below waits for it. */
 window.__libs = new Promise((resolve, reject) => {
