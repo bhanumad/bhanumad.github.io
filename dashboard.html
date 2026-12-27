@@ -88,11 +88,29 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
 .badge.warn{color:var(--amber);border-color:#5a4415}
 .cv{position:relative;height:280px;width:100%}
 .cv.tall{height:440px}
+.cv.mid{height:400px}
 .cv canvas{display:block}
 .foot{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:10px}
 .skel{position:absolute;inset:0;border-radius:10px;background:linear-gradient(90deg,var(--panel2) 0%,#20242b 50%,var(--panel2) 100%);background-size:200% 100%;animation:sh 1.3s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--faint)}
 @keyframes sh{to{background-position:-200% 0}}
 .empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--faint);text-align:center;padding:20px}
+
+/* two-way toggle on a chart card */
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;padding:2px;gap:2px;background:var(--panel2);flex-wrap:wrap}
+.seg button{min-height:30px;padding:4px 10px;font-size:11.5px;border:0;border-radius:8px;background:transparent;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:rgba(198,244,50,.14);color:var(--lime)}
+.seg button:hover:not([aria-pressed="true"]){color:var(--ink)}
+
+/* day x hour heat map */
+.heat-box{position:relative;min-height:240px}
+.heat{display:grid;grid-template-columns:38px repeat(24,minmax(0,1fr));gap:3px;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.heat .hd{text-align:left;white-space:nowrap;overflow:visible;height:16px}
+.heat .dl{display:flex;align-items:center;color:var(--muted)}
+.heat .hc{height:28px;border-radius:4px;cursor:crosshair}
+.heat .hc:hover,.heat .hc.on{outline:2px solid var(--ink);outline-offset:-1px}
+.heat-legend{display:flex;align-items:center;gap:8px;margin-top:12px;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.heat-legend i{width:120px;height:8px;border-radius:4px}
+.heat-info{font-family:var(--mono);font-size:12px;color:var(--ink);margin-top:8px;min-height:18px}
 
 /* map */
 #map{height:460px;border-radius:10px;overflow:hidden;background:#111317;display:none;position:relative;z-index:0;isolation:isolate} /* keeps Leaflet's high z-index layers below the Ask panel */
@@ -224,8 +242,11 @@ main.wrap{padding-bottom:70px}
   .kpi{padding:14px}
   .card{padding:14px 12px 12px}
   .cv{height:250px}
-  .cv.tall{height:420px}
+  .cv.tall,.cv.mid{height:460px}
   #map{height:380px}
+  .heat{grid-template-columns:30px repeat(24,minmax(0,1fr));gap:2px;font-size:9.5px}
+  .heat .hc{height:20px;border-radius:2px}
+  .heat-box{min-height:180px}
   .pager{flex-direction:column;align-items:stretch}
   .pctl{justify-content:space-between}
   .pctl .psz,#pFirst,#pLast{display:none}
@@ -315,6 +336,45 @@ main.wrap{padding-bottom:70px}
     </article>
 
     <article class="card c12">
+      <div class="ch"><div><h2>Busiest days and hours</h2><p>Every crash placed by day of the week and hour of the day. Darker squares mean more. Hover or tap a square for its numbers.</p></div>
+        <div class="seg" role="group" aria-label="Heat map measure"><button type="button" aria-pressed="true" data-m="c">Crashes</button><button type="button" aria-pressed="false" data-m="k">People killed</button></div></div>
+      <div class="heat-box"><div class="heat" id="heat" role="img" aria-label="Heat map of crashes by day and hour"></div><div class="skel">waiting for row-level data…</div></div>
+      <div class="heat-legend" aria-hidden="true"><span>fewer</span><i id="heatScale"></i><span>more</span></div>
+      <p class="heat-info" id="heatInfo" aria-live="polite">&nbsp;</p>
+      <p class="foot" id="heatFoot"></p>
+    </article>
+
+    <article class="card c7">
+      <div class="ch"><div><h2>Speed limit vs deadliness</h2><p>Killed per 100 people involved, by the road's speed limit.</p></div></div>
+      <div class="cv"><canvas id="cSpeed" aria-label="Fatality rate by speed zone bar chart" role="img"></canvas><div class="skel">waiting for row-level data…</div><div class="empty">No crashes match these filters.</div></div>
+      <p class="foot" id="speedFoot"></p>
+    </article>
+
+    <article class="card c5">
+      <div class="ch"><div><h2>Which months are worst</h2><p>A typical year: average crashes (bars) and people killed (line) in each month.</p></div></div>
+      <div class="cv"><canvas id="cMonth" aria-label="Average crashes and deaths by month chart" role="img"></canvas><div class="skel">waiting for row-level data…</div><div class="empty">No crashes match these filters.</div></div>
+      <p class="foot">February is shorter, so it naturally has a few less.</p>
+    </article>
+
+    <article class="card c12">
+      <div class="ch"><div><h2>Which crash types kill</h2><p>Each type's share of all crashes, next to its share of all deaths. When the red bar is longer, that type is deadlier than it is common.</p></div></div>
+      <div class="cv mid"><canvas id="cType" aria-label="Share of crashes and deaths by crash type bar chart" role="img"></canvas><div class="skel">waiting for row-level data…</div><div class="empty">No crashes match these filters.</div></div>
+    </article>
+
+    <article class="card c7 lazy-card">
+      <div class="ch"><div><h2>Who gets hurt: age and sex</h2><p id="ageSub">People killed or seriously injured. Men on the left, women on the right.</p></div>
+        <div class="seg" role="group" aria-label="Age and sex measure"><button type="button" aria-pressed="true" data-m="ksi">Killed or seriously injured</button><button type="button" aria-pressed="false" data-m="rate">Killed per 100 people</button></div></div>
+      <div class="cv tall"><canvas id="cAge" aria-label="People hurt by age group and sex chart" role="img"></canvas><div class="skel">loads when you scroll here…</div><div class="empty">No people match these filters.</div></div>
+      <p class="foot" id="ageFoot"></p>
+    </article>
+
+    <article class="card c5 lazy-card">
+      <div class="ch"><div><h2>Vehicles in fatal crashes</h2><p>Out of every 100 vehicles of each kind that crashed, how many were in a crash where someone died.</p></div><span class="badge">Ignores severity filter</span></div>
+      <div class="cv tall"><canvas id="cVeh" aria-label="Share of vehicles in a fatal crash by vehicle type bar chart" role="img"></canvas><div class="skel">loads when you scroll here…</div><div class="empty">No vehicles match these filters.</div></div>
+      <p class="foot">The person who died was not always in that vehicle: a truck in a fatal crash often hit someone else. Faded bars are under 1,000 vehicles.</p>
+    </article>
+
+    <article class="card c12">
       <div class="ch"><div><h2>Crash map</h2><p>Clustered crash locations for the current filters, most severe first. Click a point to see that crash in the table below.</p></div><span class="badge" id="mapBadge" hidden></span></div>
       <div class="mapgate" id="mapGate">
         <span>The map loads Leaflet and map tiles on demand, to keep the first load fast.</span>
@@ -353,7 +413,7 @@ main.wrap{padding-bottom:70px}
 
   <section class="notes">
     <div><h3>About the data</h3>Victoria's public road-crash data (data.vic.gov.au), modelled into a star schema by the <em>ARAAP</em> pipeline on Microsoft Fabric: Bronze → Silver → Gold, plus pre-aggregated marts.</div>
-    <div><h3>How it works</h3>DuckDB-Wasm reads the Parquet files from <code style="font-family:var(--mono)">/data</code> using HTTP range requests. Marts draw the first view instantly; then the fact table loads into in-browser memory, and every filter re-runs SQL against it. <em>Ask the data</em> sends your question to a Cloudflare Worker, where Workers AI writes a read-only SQL query; your browser then runs it with DuckDB on the same Parquet files, including people and vehicles.</div>
+    <div><h3>How it works</h3>DuckDB-Wasm reads the Parquet files from <code style="font-family:var(--mono)">/data</code> using HTTP range requests. Marts draw the first view instantly; then the fact table loads into in-browser memory, and every filter re-runs SQL against it. The people and vehicle tables load only when you scroll to the charts that use them. <em>Ask the data</em> sends your question to a Cloudflare Worker, where Google's Gemini (with Workers AI as a backup) writes a read-only SQL query; your browser then runs it with DuckDB on the same Parquet files, including people and vehicles.</div>
     <div><h3>Caveats</h3>Each dimension has an <em>Unknown</em> member for missing codes, and these are shown, not dropped. Fatality rates are persons killed per 100 people involved. The latest year is partial.</div>
   </section>
 </main>
@@ -523,7 +583,8 @@ const FILES = [
   'gold.dim_dca', 'gold.dim_road_geometry', 'gold.dim_atmospheric_cond',
   'gold.dim_light_condition', 'gold.dim_surface_condition',
   'mart.mart_crashes_by_lga_year', 'mart.mart_crashes_by_time', 'mart.mart_road_user_risk',
-  'mart.mart_conditions_risk', 'mart.mart_monthly_trend'
+  'mart.mart_conditions_risk', 'mart.mart_monthly_trend',
+  'gold.fact_person', 'gold.fact_vehicle' // registered only; fetched when the people/vehicle charts scroll into view
 ];
 const MAP_CAP = 20000;
 const SMALL_N = 1000;
@@ -575,7 +636,7 @@ async function initDuckDB() {
 
 /* ---------- Ask the data: run the Worker's SQL here, on views over every Parquet file ---------- */
 // Extra tables only the Ask panel needs. Registering is free; DuckDB fetches byte ranges when a query touches them.
-const ASK_FILES = ['gold.fact_person', 'gold.fact_vehicle', 'gold.dim_date', 'gold.dim_road_user_type', 'gold.dim_vehicle_type'];
+const ASK_FILES = ['gold.dim_date', 'gold.dim_road_user_type', 'gold.dim_vehicle_type'];
 let askConnP = null, dbReadyResolve, dbReadyReject;
 const dbReady = new Promise((res, rej) => { dbReadyResolve = res; dbReadyReject = rej; });
 dbReady.catch(() => {});
@@ -611,11 +672,11 @@ window.araapQuery = async sql => {
 };
 
 /* ---------- filters ---------- */
-function where({ ignoreLga = false } = {}) {
+function where({ ignoreLga = false, ignoreSev = false } = {}) {
   const w = [];
   const from = +$('fFrom').value, to = +$('fTo').value;
   if (from && to) w.push(`yr BETWEEN ${Math.min(from, to)} AND ${Math.max(from, to)}`);
-  if ($('fSev').value !== '') w.push(`sev = ${parseInt($('fSev').value, 10)}`);
+  if (!ignoreSev && $('fSev').value !== '') w.push(`sev = ${parseInt($('fSev').value, 10)}`);
   if (!ignoreLga && $('fLga').value !== '') w.push(`lga = '${esc($('fLga').value)}'`);
   return w.length ? 'WHERE ' + w.join(' AND ') : '';
 }
@@ -645,7 +706,17 @@ const FACT = {
   time: w => `SELECT time_band, is_peak, count(*)::INT c FROM fa ${w} GROUP BY 1, 2`,
   lga: w => `SELECT lga, count(*)::INT c, coalesce(sum(killed), 0)::INT k FROM fa ${w ? w + ' AND' : 'WHERE'} lga <> 'Unknown' GROUP BY 1 ORDER BY c DESC LIMIT 15`,
   cond: (col, w) => `SELECT ${col} d, count(*)::INT c, coalesce(sum(killed), 0)::INT k, coalesce(sum(persons), 0)::INT p,
-      round(100.0 * coalesce(sum(killed), 0) / nullif(sum(persons), 0), 2)::DOUBLE rate FROM fa ${w} GROUP BY 1`
+      round(100.0 * coalesce(sum(killed), 0) / nullif(sum(persons), 0), 2)::DOUBLE rate FROM fa ${w} GROUP BY 1`,
+  heat: w => `SELECT dow, hr, count(*)::INT c, coalesce(sum(killed), 0)::INT k FROM fa ${w} GROUP BY 1, 2`,
+  month: w => `SELECT mo, yr, count(*)::INT c, coalesce(sum(killed), 0)::INT k FROM fa ${w} GROUP BY 1, 2`,
+  speed: w => `SELECT speed s, count(*)::INT c, coalesce(sum(killed), 0)::INT k, coalesce(sum(persons), 0)::INT p FROM fa ${w} GROUP BY 1`,
+  type: w => `SELECT acc_type d, count(*)::INT c, coalesce(sum(killed), 0)::INT k FROM fa ${w} GROUP BY 1`
+};
+// People and vehicles: one row per person / vehicle, joined to the crash for the filters
+const PEOPLE = {
+  ageSex: w => `SELECT p.age, p.sex, count(*)::INT n, (count(*) FILTER (WHERE p.inj = 1))::INT k, (count(*) FILTER (WHERE p.inj IN (1, 2)))::INT ksi
+      FROM pa p JOIN fa USING (acc_no) ${w} GROUP BY 1, 2`,
+  veh: w => `SELECT v.vt d, count(*)::INT c, (count(*) FILTER (WHERE fa.sev = 1))::INT f FROM va v JOIN fa USING (acc_no) ${w} GROUP BY 1`
 };
 
 /* ---------- charts ---------- */
@@ -795,6 +866,243 @@ function renderCond(id, rows) {
     } });
 }
 
+/* ---------- day x hour heat map (plain HTML grid) ---------- */
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const hourName = h => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`;
+const heatState = { m: 'c', grid: null, unknown: 0 };
+function renderHeat(rows) {
+  if (rows) {
+    const grid = DAYS.map(() => Array.from({ length: 24 }, () => ({ c: 0, k: 0 })));
+    let unknown = 0;
+    for (const r of rows) {
+      if (r.hr < 0 || r.hr > 23 || !(r.dow >= 1 && r.dow <= 7)) { unknown += r.c; continue; }
+      grid[r.dow - 1][r.hr].c += r.c; grid[r.dow - 1][r.hr].k += r.k;
+    }
+    Object.assign(heatState, { grid, unknown });
+  }
+  const { grid, m, unknown } = heatState;
+  const box = $('heat');
+  box.parentElement.querySelector('.skel').style.display = 'none';
+  const rgb = m === 'c' ? '198,244,50' : '255,90,78';
+  const max = Math.max(...grid.flat().map(g => g[m]));
+  const step = window.innerWidth < 600 ? 6 : 3;
+  let out = '<div></div>' + Array.from({ length: 24 }, (_, h) => `<div class="hd">${h % step ? '' : hourName(h)}</div>`).join('');
+  grid.forEach((row, d) => {
+    out += `<div class="dl">${DAYS[d].slice(0, 3)}</div>`;
+    row.forEach((g, h) => {
+      const a = max ? (g[m] ? .08 + .92 * g[m] / max : .03) : .03;
+      out += `<div class="hc" data-d="${d}" data-h="${h}" style="background:rgba(${rgb},${a.toFixed(3)})"></div>`;
+    });
+  });
+  box.innerHTML = out;
+  $('heatScale').style.background = `linear-gradient(90deg,rgba(${rgb},.08),rgba(${rgb},1))`;
+  // name the busiest slot, both on screen and for screen readers
+  let best = null;
+  grid.forEach((row, d) => row.forEach((g, h) => { if (!best || g[m] > best.v) best = { d, h, v: g[m] }; }));
+  const label = m === 'c' ? 'crashes' : 'people killed';
+  const busiest = best && best.v ? `Busiest: ${slotName(best.d, best.h)}, ${fmt(best.v)} ${label}` : `No ${label} in this selection.`;
+  box.setAttribute('aria-label', `Heat map of ${label} by day of week and hour. ${busiest}.`);
+  heatState.busiest = busiest;
+  $('heatInfo').textContent = busiest;
+  $('heatFoot').textContent = unknown ? `${fmt(unknown)} crash${unknown === 1 ? '' : 'es'} with no recorded time ${unknown === 1 ? 'is' : 'are'} left out.` : '';
+}
+const slotName = (d, h) => `${DAYS[d]} ${hourName(h)}–${hourName((h + 1) % 24)}`;
+function setupHeat() {
+  const box = $('heat');
+  const show = e => {
+    const c = e.target.closest('.hc'); if (!c || !heatState.grid) return;
+    box.querySelectorAll('.hc.on').forEach(x => x.classList.remove('on')); c.classList.add('on');
+    const g = heatState.grid[c.dataset.d][c.dataset.h];
+    $('heatInfo').textContent = `${slotName(+c.dataset.d, +c.dataset.h)}: ${plural(g.c, 'crash', 'crashes')}, ${fmt(g.k)} killed`;
+  };
+  box.addEventListener('pointerover', show);
+  box.addEventListener('click', show);
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { box.querySelectorAll('.hc.on').forEach(x => x.classList.remove('on')); $('heatInfo').textContent = heatState.busiest || '\u00a0'; } });
+}
+
+/* ---------- speed, months, crash types ---------- */
+const SPEEDS = [30, 40, 50, 60, 70, 75, 80, 90, 100, 110];
+const SPEED_MIN_PEOPLE = 200; // rarer limits (e.g. 75 km/h: 20 crashes) give rates too noisy to plot
+function renderSpeed(rows) {
+  const ok = rows.filter(r => SPEEDS.includes(r.s));
+  const other = rows.filter(r => !SPEEDS.includes(r.s)).reduce((s, r) => s + r.c, 0);
+  const rare = ok.filter(r => r.p < SPEED_MIN_PEOPLE).map(r => `${r.s}`);
+  const data = SPEEDS.map(s => ok.find(r => r.s === s && r.p >= SPEED_MIN_PEOPLE)).filter(Boolean)
+    .map(r => ({ ...r, rate: r.p ? Math.round(10000 * r.k / r.p) / 100 : 0 }));
+  cardState('cSpeed', { empty: !data.length });
+  upsert('cSpeed', {
+    type: 'bar',
+    data: { labels: data.map(r => `${r.s}`), datasets: [{ label: 'Killed per 100 people', data: data.map(r => r.rate), borderRadius: 6, maxBarThickness: 48,
+      backgroundColor: data.map(r => r.p < SMALL_N ? C.coral + '55' : C.coral) }] },
+    options: {
+      plugins: { legend: { display: false }, tooltip: { callbacks: {
+        title: items => `${data[items[0].dataIndex].s} km/h zone`,
+        label: c => { const r = data[c.dataIndex]; return [` ${r.rate.toFixed(2)} killed per 100 people`, ` ${fmt(r.k)} killed in ${plural(r.c, 'crash', 'crashes')}`, ` ${fmt(r.p)} people involved${r.p < SMALL_N ? ' (small sample)' : ''}`]; } } } },
+      scales: { x: { ...gridless, title: { display: true, text: 'speed limit (km/h)' } }, y: { ...softGrid, beginAtZero: true } }
+    }
+  });
+  $('speedFoot').textContent = 'Faded bars are small samples (under 1,000 people).' +
+    (rare.length ? ` ${rare.join(', ')} km/h ${rare.length === 1 ? 'is' : 'are'} too rare here to show (under 200 people).` : '') +
+    (other ? ` ${plural(other, 'crash', 'crashes')} with the speed limit not known, off-road or "other" ${other === 1 ? 'is' : 'are'} left out.` : '');
+}
+
+// Average per year for each calendar month. A partial last year only counts for the months it covers.
+function renderMonth(rows) {
+  cardState('cMonth', { empty: !rows.length });
+  const from = Math.min(+$('fFrom').value, +$('fTo').value), to = Math.max(+$('fFrom').value, +$('fTo').value);
+  const lastMonth = meta.partialYear ? MONTHS.indexOf(meta.partialMonth) + 1 : 12;
+  const avg = MONTHS.map((_, i) => {
+    const mo = i + 1;
+    let years = 0; for (let y = from; y <= to; y++) if (y !== meta.partialYear || mo <= lastMonth) years++;
+    const rs = rows.filter(r => r.mo === mo);
+    const c = rs.reduce((s, r) => s + r.c, 0), k = rs.reduce((s, r) => s + r.k, 0);
+    return { c: years ? c / years : 0, k: years ? k / years : 0, years };
+  });
+  const one = v => Math.round(v * 10) / 10;
+  upsert('cMonth', {
+    type: 'bar',
+    data: { labels: MONTHS, datasets: [
+      { type: 'bar', label: 'Crashes', data: avg.map(a => Math.round(a.c)), backgroundColor: C.lime, borderRadius: 4, maxBarThickness: 26, yAxisID: 'y', order: 2 },
+      { type: 'line', label: 'Killed', data: avg.map(a => one(a.k)), borderColor: C.coral, backgroundColor: C.coral, pointRadius: 3, borderWidth: 2, tension: .3, yAxisID: 'y1', order: 1 }
+    ]},
+    options: {
+      interaction: { mode: 'index', intersect: false },
+      plugins: { tooltip: { callbacks: {
+        title: items => `${MONTHS[items[0].dataIndex]}, average of ${plural(avg[items[0].dataIndex].years, 'year', 'years')}`,
+        label: c => ` ${c.dataset.label}: ${c.datasetIndex ? one(c.parsed.y).toFixed(1) : fmt(c.parsed.y)}` } } },
+      scales: {
+        x: gridless,
+        y: { ...softGrid, beginAtZero: true, ticks: { callback: v => fmt(v) } },
+        y1: { position: 'right', beginAtZero: true, grid: { display: false }, border: { display: false }, ticks: { color: C.coral } }
+      }
+    }
+  });
+}
+
+function renderType(rows) {
+  const totC = rows.reduce((s, r) => s + r.c, 0), totK = rows.reduce((s, r) => s + r.k, 0);
+  const data = rows.map(r => ({ ...r, pc: totC ? Math.round(1000 * r.c / totC) / 10 : 0, pk: totK ? Math.round(1000 * r.k / totK) / 10 : 0 }))
+    .sort((a, b) => (/^unknown$/i.test(a.d) - /^unknown$/i.test(b.d)) || b.pk - a.pk || b.pc - a.pc);
+  cardState('cType', { empty: !rows.length });
+  upsert('cType', {
+    type: 'bar',
+    data: { labels: data.map(r => r.d), datasets: [
+      { label: '% of crashes', data: data.map(r => r.pc), backgroundColor: C.violet, borderRadius: 4, maxBarThickness: 14 },
+      { label: '% of deaths', data: data.map(r => r.pk), backgroundColor: C.coral, borderRadius: 4, maxBarThickness: 14 }
+    ]},
+    options: {
+      indexAxis: 'y',
+      plugins: { tooltip: { callbacks: {
+        label: c => { const r = data[c.dataIndex]; return c.datasetIndex ? ` ${r.pk.toFixed(1)}% of deaths (${fmt(r.k)} killed)` : ` ${r.pc.toFixed(1)}% of crashes (${fmt(r.c)})`; } } } },
+      scales: {
+        x: { ...softGrid, beginAtZero: true, ticks: { callback: v => v + '%' } },
+        y: { ...gridless, ticks: { color: C.ink, autoSkip: false, callback(v) { return wrapLabel(this.getLabelForValue(v)); } } }
+      }
+    }
+  });
+}
+
+/* ---------- people and vehicles (loaded when their cards scroll into view) ---------- */
+const AGES = ['0-4', '5-12', '13-15', '16-17', '18-21', '22-25', '26-29', '30-39', '40-49', '50-59', '60-64', '65-69', '70+'];
+const ageState = { m: 'ksi', rows: null };
+function renderAgeSex(rows) {
+  if (rows) ageState.rows = rows;
+  rows = ageState.rows;
+  const rate = ageState.m === 'rate';
+  const labels = [...AGES].reverse(); // oldest at the top, like a population pyramid
+  const get = (age, sex) => rows.find(r => r.age === age && r.sex === sex) || { n: 0, k: 0, ksi: 0 };
+  const val = r => rate ? (r.n ? Math.round(10000 * r.k / r.n) / 100 : 0) : r.ksi;
+  const shown = rows.filter(r => AGES.includes(r.age) && (r.sex === 'M' || r.sex === 'F'));
+  const left = rows.reduce((s, r) => s + r.n, 0) - shown.reduce((s, r) => s + r.n, 0);
+  cardState('cAge', { empty: !shown.length });
+  const tip = (sex, age) => {
+    const r = get(age, sex), who = sex === 'M' ? 'Men' : 'Women';
+    return rate ? [` ${who}: ${val(r).toFixed(2)} killed per 100 people`, ` ${fmt(r.k)} killed of ${fmt(r.n)} involved`]
+      : [` ${who}: ${fmt(r.ksi)} killed or seriously injured`, ` (${fmt(r.k)} killed) of ${fmt(r.n)} involved`];
+  };
+  upsert('cAge', {
+    type: 'bar',
+    data: { labels: labels.map(a => a === '70+' ? '70+' : a.replace('-', '–')), datasets: [
+      { label: 'Men', data: labels.map(a => -val(get(a, 'M'))), backgroundColor: C.sky, borderRadius: 4, maxBarThickness: 20 },
+      { label: 'Women', data: labels.map(a => val(get(a, 'F'))), backgroundColor: C.amber, borderRadius: 4, maxBarThickness: 20 }
+    ]},
+    options: {
+      indexAxis: 'y',
+      plugins: { tooltip: { callbacks: {
+        title: items => `Age ${items[0].label}`,
+        label: c => tip(c.datasetIndex ? 'F' : 'M', labels[c.dataIndex]) } } },
+      scales: {
+        x: { ...softGrid, stacked: true, ticks: { callback: v => rate ? Math.abs(v).toFixed(1) : fmt(Math.abs(v)) } },
+        y: { ...gridless, stacked: true, ticks: { color: C.ink } }
+      }
+    }
+  });
+  $('ageSub').textContent = rate ? 'Killed per 100 people involved in a crash. Men on the left, women on the right.'
+    : 'People killed or seriously injured. Men on the left, women on the right.';
+  $('ageFoot').textContent = (rate ? 'Shows how likely a person in a crash is to die, not how often each group crashes (we have no population figures). '
+    : 'Age groups cover different spans (16–17 is two years, 30–39 is ten), so the rate view compares them more fairly. ') +
+    (left ? `${fmt(left)} people with no recorded age or sex are left out.` : '');
+}
+// Plain-English vehicle groups from the 29 codes in dim_vehicle_type
+const VEHICLE_GROUPS = `CASE
+    WHEN vehicle_type_key IN ('01', '02', '03') THEN 'Car'
+    WHEN vehicle_type_key IN ('04', '05', '71') THEN 'Ute or van'
+    WHEN vehicle_type_key = '10' THEN 'Motorcycle'
+    WHEN vehicle_type_key IN ('11', '12') THEN 'Scooter or moped'
+    WHEN vehicle_type_key = '13' THEN 'Bicycle'
+    WHEN vehicle_type_key IN ('06', '07', '60', '61', '62', '63', '72') THEN 'Truck'
+    WHEN vehicle_type_key IN ('08', '09') THEN 'Bus'
+    WHEN vehicle_type_key IN ('15', '16') THEN 'Tram or train'
+    WHEN vehicle_type_key = '21' THEN 'Electric device (e.g. e-scooter)'
+    WHEN vehicle_type_key = '99' OR vehicle_type_key IS NULL THEN 'Unknown'
+    ELSE 'Other' END`;
+function renderVeh(rows) {
+  const data = rows.map(r => ({ ...r, p: r.c, rate: r.c ? Math.round(1000 * r.f / r.c) / 10 : 0 }))
+    .sort((a, b) => (/^(unknown|other)$/i.test(a.d) - /^(unknown|other)$/i.test(b.d)) || b.rate - a.rate);
+  hbar('cVeh', data, { valueKey: 'rate', label: '% in a fatal crash', color: C.coral, fadeSmall: true, unit: '%',
+    tooltip: r => [` ${r.rate.toFixed(1)}% were in a fatal crash`, ` ${fmt(r.f)} of ${fmt(r.c)} vehicles${r.c < SMALL_N ? ' (small sample)' : ''}`] });
+}
+
+let peopleState = 'idle', peopleSeq = 0;
+function watchPeople() {
+  const cards = [...document.querySelectorAll('.lazy-card')];
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); loadPeople(); } }, { rootMargin: '300px 0px' });
+  cards.forEach(c => io.observe(c));
+}
+async function loadPeople() {
+  if (peopleState !== 'idle') return;
+  peopleState = 'loading';
+  document.querySelectorAll('.lazy-card .skel').forEach(s => { s.textContent = 'loading people and vehicles…'; });
+  try {
+    await conn.query(`CREATE OR REPLACE TABLE pa AS SELECT ACCIDENT_NO acc_no, sex_key sex, age_group_key age, inj_level_key::INT inj FROM read_parquet('gold.fact_person.parquet')`);
+    await conn.query(`CREATE OR REPLACE TABLE va AS SELECT ACCIDENT_NO acc_no, ${VEHICLE_GROUPS} vt FROM read_parquet('gold.fact_vehicle.parquet')`);
+    peopleState = 'ready';
+    await renderPeople();
+  } catch (e) {
+    peopleState = 'error';
+    console.error(e);
+    document.querySelectorAll('.lazy-card .skel').forEach(s => { s.style.animation = 'none'; s.textContent = 'Could not load the people and vehicle data. Reload the page to try again.'; });
+  }
+}
+async function renderPeople() {
+  if (peopleState !== 'ready') return;
+  const seq = ++peopleSeq;
+  const age = await q(PEOPLE.ageSex(where()));
+  const veh = await q(PEOPLE.veh(where({ ignoreSev: true })));
+  if (seq !== peopleSeq) return;
+  renderAgeSex(age); renderVeh(veh);
+}
+
+// two-way toggles on the heat map and age charts
+function setupToggles() {
+  document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-m]'); if (!b) return;
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (seg.closest('.card').querySelector('#heat')) { heatState.m = b.dataset.m; if (heatState.grid) renderHeat(); }
+    else { ageState.m = b.dataset.m; if (ageState.rows) renderAgeSex(); }
+  }));
+}
+
 /* ---------- render passes ---------- */
 async function renderFromMarts() {
   const [kpi] = await q(MART.kpi);
@@ -816,9 +1124,15 @@ async function renderFromFacts() {
   const lga = await q(FACT.lga(wNoLga));
   const light = await q(FACT.cond('light', w));
   const surf = await q(FACT.cond('surface', w));
+  const heat = await q(FACT.heat(w));
+  const month = await q(FACT.month(w));
+  const speed = await q(FACT.speed(w));
+  const type = await q(FACT.type(w));
   if (seq !== renderSeq) return; // a newer filter change superseded this one
   renderKpis(kpi); renderYear(year); renderTime(time); renderLga(lga);
   renderCond('cLight', light); renderCond('cSurf', surf);
+  renderHeat(heat); renderMonth(month); renderSpeed(speed); renderType(type);
+  await renderPeople();
   await renderTable();
   if (mapState) await renderMap();
 }
@@ -1002,6 +1316,8 @@ async function loadFacts() {
     SELECT
       (f.date_key // 10000)::INT                      AS yr,
       f.date_key::INT                                 AS date_key,
+      isodow(strptime(f.date_key::VARCHAR, '%Y%m%d'))::INT AS dow,   -- 1 = Monday … 7 = Sunday
+      ((f.date_key // 100) % 100)::INT                AS mo,
       f.severity_key::INT                             AS sev,
       coalesce(t.time_band, 'Unknown')                AS time_band,
       coalesce(t.is_peak, false)                      AS is_peak,
@@ -1058,6 +1374,7 @@ async function loadFacts() {
   $('fReset').addEventListener('click', () => { $('fFrom').value = meta.minYear; $('fTo').value = meta.maxYear; $('fSev').value = ''; $('fLga').value = ''; refresh(); });
   $('fnote').textContent = `${fmt(m.n)} crashes loaded · filters live`; $('fnote').classList.add('ready');
   $('mapBtn').disabled = false;
+  setupHeat(); setupToggles(); watchPeople();
 }
 function titleCase(s) { return s.toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase()); }
 
@@ -1170,7 +1487,7 @@ async function main() {
     await renderFromFacts();
     statusDone();
   } catch (e) {
-    cardState('cSurf', { loading: false, empty: true });
+    ['cSurf', 'cSpeed', 'cMonth', 'cType', 'cAge', 'cVeh'].forEach(id => cardState(id, { loading: false, empty: true }));
     showError('Could not load row-level crash data', e, 'The overview above is from the marts; filters stay disabled.');
   }
 }
