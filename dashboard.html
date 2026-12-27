@@ -100,6 +100,13 @@ button.primary{background:var(--lime);color:#0c0d10;border-color:var(--lime);fon
 .leaflet-container{font-family:var(--mono);background:#111317}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel2);color:var(--ink);border:1px solid var(--line2)}
 .leaflet-popup-content{font-size:12px;line-height:1.5}
+.leaflet-control-layers{background:rgba(20,22,27,.92)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:10px!important;box-shadow:0 4px 16px rgba(0,0,0,.4)!important}
+.leaflet-control-layers-expanded{padding:6px 10px!important}
+.leaflet-control-layers-base{display:flex;gap:2px}
+.leaflet-control-layers-base label{margin:0;cursor:pointer}
+.leaflet-control-layers-base label>span{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;font-family:var(--mono);font-size:11.5px}
+.leaflet-control-layers-base input{accent-color:var(--lime);margin:0}
+.leaflet-control-layers-base label:has(input:checked)>span{background:rgba(198,244,50,.14);color:var(--lime)}
 .leaflet-control-attribution{background:rgba(12,13,16,.75)!important;color:var(--faint)!important}
 .leaflet-control-attribution a{color:var(--muted)!important}
 .marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{background:rgba(198,244,50,.18)!important}
@@ -1081,20 +1088,34 @@ async function openMap() {
     ]);
     await loadJs('https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js');
     $('mapGate').style.display = 'none'; $('map').style.display = 'block';
-    const map = L.map('map', { preferCanvas: true, scrollWheelZoom: false }).setView([-37.2, 144.8], 7);
-    // Esri Dark Gray Canvas: dark basemap that needs no API key (CARTO's now does)
-    const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
-    L.tileLayer(esri + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 16, attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; OpenStreetMap contributors'
-    }).addTo(map);
+    const map = L.map('map', { preferCanvas: true, scrollWheelZoom: false, maxZoom: 18 }).setView([-37.2, 144.8], 7);
+    // Esri basemaps: no API key needed. Streets/Satellite show real geography; Dark makes the crash points stand out.
+    const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+    const tile = (path, opts = {}) => L.tileLayer(`${esri}${path}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 18, ...opts });
     map.createPane('labels'); map.getPane('labels').style.zIndex = 350; map.getPane('labels').style.pointerEvents = 'none'; // above tiles, below crash points
-    L.tileLayer(esri + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, pane: 'labels' }).addTo(map);
+    const credit = 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>';
+    const bases = {
+      'Streets': tile('World_Street_Map', { attribution: `${credit}, HERE, Garmin, USGS, &copy; OpenStreetMap contributors` }),
+      'Satellite': L.layerGroup([
+        tile('World_Imagery', { attribution: `${credit}, Maxar, Earthstar Geographics` }),
+        tile('Reference/World_Boundaries_and_Places', { pane: 'labels' })
+      ]),
+      'Dark': L.layerGroup([
+        tile('Canvas/World_Dark_Gray_Base', { maxNativeZoom: 16, attribution: `${credit}, HERE, Garmin, &copy; OpenStreetMap contributors` }),
+        tile('Canvas/World_Dark_Gray_Reference', { maxNativeZoom: 16, pane: 'labels' })
+      ])
+    };
+    let saved = 'Streets';
+    try { saved = localStorage.getItem('araapMapStyle') || 'Streets'; } catch {}
+    (bases[saved] || bases.Streets).addTo(map);
+    L.control.layers(bases, null, { position: 'topright', collapsed: false }).addTo(map);
+    map.on('baselayerchange', e => { try { localStorage.setItem('araapMapStyle', e.name); } catch {} });
     mapState = { map, layer: null };
     window.araapMap = map; // read-only handle, used by automated tests to click a specific crash
     await renderMap();
   } catch (e) {
     $('mapBtn').disabled = false; $('mapBtn').textContent = 'Show crash map';
-    showError('Map failed to load', e, 'The map needs Leaflet from cdn.jsdelivr.net and tiles from server.arcgisonline.com.');
+    showError('Map failed to load', e, 'The map needs Leaflet from cdn.jsdelivr.net and map tiles from server.arcgisonline.com.');
   }
 }
 async function renderMap() {
